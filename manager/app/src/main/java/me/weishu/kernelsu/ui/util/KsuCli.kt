@@ -126,8 +126,21 @@ private var oneShotRootDetected: Boolean = false
 
 fun getRootProbeReport(): String = lastRootProbeReport
 
+private fun probeLabel(bin: String): String = when (bin) {
+    "su" -> "su"
+    "/system/xbin/su" -> "xbin-su"
+    "/system/bin/su" -> "bin-su"
+    "/data/adb/ksu/bin/su" -> "adb-su"
+    "/vendor/bin/su" -> "vendor-su"
+    "/sbin/su" -> "sbin-su"
+    "/debug_ramdisk/su" -> "dbg-su"
+    "/data/adb/ksu/bin/ksud" -> "adb-ksud"
+    else -> bin.substringAfterLast('/')
+}
+
 private fun runBoundedProbe(cmd: Array<String>, stdinCmd: String?): Pair<Boolean, String> {
-    val label = cmd.firstOrNull()?.substringAfterLast('/') ?: "?"
+    val bin = cmd.firstOrNull().orEmpty()
+    val label = probeLabel(bin)
     return try {
         val process = ProcessBuilder(*cmd)
             .redirectErrorStream(true)
@@ -154,11 +167,11 @@ private fun runBoundedProbe(cmd: Array<String>, stdinCmd: String?): Pair<Boolean
         if (out.contains("uid=0")) {
             true to "$label:ok"
         } else {
-            val detail = out.replace('\n', ' ').trim().take(32)
+            val detail = out.replace('\n', ' ').trim().take(28)
             false to if (detail.isNotEmpty()) "$label:e$code($detail)" else "$label:e$code"
         }
     } catch (e: Throwable) {
-        val msg = e.message?.substringAfterLast(": ")?.take(28) ?: e.javaClass.simpleName
+        val msg = e.message?.substringAfterLast(": ")?.take(24) ?: e.javaClass.simpleName
         false to "$label:$msg"
     }
 }
@@ -169,12 +182,14 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     val candidates = if (globalMnt) {
         listOf(
             arrayOf("su", "-mm"),
+            arrayOf("/system/xbin/su", "-mm"),
             arrayOf("/system/bin/su", "-mm"),
             arrayOf("/data/adb/ksu/bin/su", "-mm"),
             arrayOf("/vendor/bin/su", "-mm"),
             arrayOf("/sbin/su", "-mm"),
             arrayOf("/debug_ramdisk/su", "-mm"),
             arrayOf("su"),
+            arrayOf("/system/xbin/su"),
             arrayOf("/system/bin/su"),
             arrayOf("/data/adb/ksu/bin/su"),
             arrayOf("/vendor/bin/su"),
@@ -184,6 +199,7 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     } else {
         listOf(
             arrayOf("su"),
+            arrayOf("/system/xbin/su"),
             arrayOf("/system/bin/su"),
             arrayOf("/data/adb/ksu/bin/su"),
             arrayOf("/vendor/bin/su"),
@@ -197,10 +213,7 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     var foundOneShot = false
     for (cmd in candidates) {
         val bin = cmd[0]
-        if (bin.startsWith("/") && !File(bin).exists()) {
-            notes.add("${bin.substringAfterLast('/')}:missing")
-            continue
-        }
+        val label = probeLabel(bin)
         val (stdinOk, stdinNote) = runBoundedProbe(cmd, "id\nexit\n")
         if (stdinOk) {
             foundOneShot = true
@@ -225,20 +238,26 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
             if (shell != null) {
                 if (shell.isRoot) {
                     oneShotRootDetected = true
-                    lastRootProbeReport = "ok(${bin.substringAfterLast('/')})"
+                    lastRootProbeReport = "ok($label)"
                     return shell
                 }
                 runCatching { shell.close() }
-                notes.add(if (oneShotOk || stdinOk) "${bin.substringAfterLast('/')}:1shot-ok/libsu-nonroot" else stdinNote)
+                notes.add(if (oneShotOk || stdinOk) "$label:1shot-ok/libsu-nonroot" else stdinNote)
                 continue
             }
         }
-        notes.add(if (oneShotOk) "${bin.substringAfterLast('/')}:c-ok/libsu-fail" else stdinNote)
+        notes.add(if (oneShotOk) "$label:c-ok/libsu-fail" else stdinNote)
     }
     oneShotRootDetected = foundOneShot
     val mgr = runCatching { Natives.isManager }.getOrDefault(false)
     val ver = runCatching { Natives.version }.getOrNull()?.toString() ?: "-"
-    lastRootProbeReport = "mgr=$mgr ver=$ver | ${notes.distinct().take(5).joinToString(", ")}"
+    val joined = notes.distinct().take(6).joinToString(", ")
+    val hint = if (joined.contains("Permission denied") || joined.contains("e13")) {
+        " — grant SU to this app in TemporaryRoot/Superuser"
+    } else {
+        ""
+    }
+    lastRootProbeReport = "mgr=$mgr ver=$ver | $joined$hint"
     return Shell.Builder.create().build("sh")
 }
 

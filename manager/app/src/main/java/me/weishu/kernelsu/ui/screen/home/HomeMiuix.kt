@@ -447,7 +447,7 @@ private fun SupportLinks(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
+    val telegramUrl = "https://t.me/Night37777"
 
     Card(modifier = modifier) {
         ArrowPreference(
@@ -461,7 +461,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl("https://patreon.com/weishu") },
+            onClick = { onOpenUrl(telegramUrl) },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),
@@ -474,7 +474,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl(learnMoreUrl) },
+            onClick = { onOpenUrl(telegramUrl) },
         )
     }
 }

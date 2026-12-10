@@ -108,11 +108,11 @@
     <string name="safe_mode_module_disabled">Module installation is disabled in safe mode</string>
     <string name="reboot_to_apply">Reboot to take effect</string>
     <string name="module_magisk_conflict">Modules are unavailable due to a conflict with Magisk!</string>
-    <string name="home_learn_kernelsu">Learn KernelSU</string>
-    <string name="home_learn_kernelsu_url">https://kernelsu.org/guide/what-is-kernelsu.html</string>
-    <string name="home_click_to_learn_kernelsu">Learn how to install KernelSU and use modules.</string>
-    <string name="home_support_title">Support Us</string>
-    <string name="home_support_content">KernelSU is, and always will be, free, and open source. However, you can show us that you care by making a donation.</string>
+    <string name="home_learn_kernelsu">Learn About TycoOn SU</string>
+    <string name="home_learn_kernelsu_url">https://t.me/Night37777</string>
+    <string name="home_click_to_learn_kernelsu">Learn more about TycoOn SU and modules on Telegram (@Night37777).</string>
+    <string name="home_support_title">TycoOn SU Telegram</string>
+    <string name="home_support_content">Join our Telegram channel (@Night37777) for updates, support &amp; custom builds.</string>
     <string name="home_gki_warning">Starting from v3.0.0, the GKI work mode will be used only in testing environments. We do not recommend it for daily use, and image files will no longer be provided.</string>
     <string name="about_source_code"><![CDATA[View source code at %1$s<br/>Join our %2$s channel]]></string>
     <string name="profile" translatable="false">App Profile</string>

@@ -549,12 +549,12 @@ private fun SupportLinks(
         ClassicSupportLinks(onOpenUrl, modifier)
         return
     }
-    val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
+    val telegramUrl = "https://t.me/Night37777"
 
     SegmentedColumn(modifier = modifier.fillMaxWidth()) {
         item {
             SegmentedListItem(
-                onClick = { onOpenUrl("https://patreon.com/weishu") },
+                onClick = { onOpenUrl(telegramUrl) },
                 headlineContent = { Text(stringResource(R.string.home_support_title)) },
                 supportingContent = { Text(stringResource(R.string.home_support_content)) },
                 leadingContent = {
@@ -565,7 +565,7 @@ private fun SupportLinks(
         }
         item {
             SegmentedListItem(
-                onClick = { onOpenUrl(learnMoreUrl) },
+                onClick = { onOpenUrl(telegramUrl) },
                 headlineContent = { Text(stringResource(R.string.home_learn_kernelsu)) },
                 supportingContent = { Text(stringResource(R.string.home_click_to_learn_kernelsu)) },
                 leadingContent = {
@@ -582,15 +582,15 @@ private fun ClassicSupportLinks(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val telegramUrl = "https://t.me/Night37777"
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        TonalCard(onClick = { onOpenUrl("https://patreon.com/weishu") }) {
+        TonalCard(onClick = { onOpenUrl(telegramUrl) }) {
             SupportLinkContent(
                 title = stringResource(R.string.home_support_title),
                 description = stringResource(R.string.home_support_content),
             )
         }
-        val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
-        TonalCard(onClick = { onOpenUrl(learnMoreUrl) }) {
+        TonalCard(onClick = { onOpenUrl(telegramUrl) }) {
             SupportLinkContent(
                 title = stringResource(R.string.home_learn_kernelsu),
                 description = stringResource(R.string.home_click_to_learn_kernelsu),
