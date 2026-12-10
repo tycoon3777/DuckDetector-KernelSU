@@ -65,6 +65,12 @@ object KsuCli {
     @Volatile
     private var globalShellCache: Shell? = null
 
+    val SHELL: Shell
+        get() = getShell(false)
+
+    val GLOBAL_MNT_SHELL: Shell
+        get() = getShell(true)
+
     fun getShell(globalMnt: Boolean = false): Shell {
         val current = if (globalMnt) globalShellCache else shellCache
         if (current != null && current.isAlive && current.isRoot) {
