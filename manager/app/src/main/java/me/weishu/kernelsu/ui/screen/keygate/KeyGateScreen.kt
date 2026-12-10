@@ -159,12 +159,12 @@ fun KeyGateScreen(
         }
     }
 
-    val openTelegram = {
+    val openTelegram: () -> Unit = {
         copyHwid()
-        runCatching {
+        try {
             val intent = Intent(Intent.ACTION_VIEW, "https://t.me/Night37777".toUri())
             context.startActivity(intent)
-        }.onFailure {
+        } catch (_: Throwable) {
             Toast.makeText(context, "Contact @Night37777 on Telegram", Toast.LENGTH_LONG).show()
         }
     }
