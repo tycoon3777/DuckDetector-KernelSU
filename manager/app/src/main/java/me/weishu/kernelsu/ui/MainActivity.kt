@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -67,6 +68,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
@@ -369,7 +371,15 @@ fun MainScreen(
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
     val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
     val uiMode = LocalUiMode.current
-    val isFullFeatured = Natives.isFullFeatured()
+    var isFullFeatured by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(Unit) {
+        val job = scope.launch(Dispatchers.IO) {
+            val ff = Natives.isFullFeatured()
+            withContext(Dispatchers.Main) { isFullFeatured = ff }
+        }
+        onPauseOrDispose { job.cancel() }
+    }
     val glassRailState = if (useNavigationRail && uiMode == UiMode.Miuix && isFullFeatured) {
         rememberMiuixNavigationRailState()
     } else {
@@ -541,7 +551,9 @@ fun MainScreen(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     Row {
-                        NavigationRailMaterial(navigationBadge)
+                        if (isFullFeatured) {
+                            NavigationRailMaterial(navigationBadge)
+                        }
                         Box(
                             modifier = Modifier
                                 .weight(1f)
@@ -562,15 +574,17 @@ fun MainScreen(
             }
         } else {
             val bottomBar = @Composable {
-                Box(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    BottomBar(
-                        blurBackdrop = blurBackdrop,
-                        backdrop = backdrop,
-                        navigationBadge = navigationBadge,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
+                if (isFullFeatured) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        BottomBar(
+                            blurBackdrop = blurBackdrop,
+                            backdrop = backdrop,
+                            navigationBadge = navigationBadge,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
             }
 

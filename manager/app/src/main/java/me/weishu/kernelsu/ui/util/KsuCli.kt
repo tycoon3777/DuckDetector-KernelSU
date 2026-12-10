@@ -59,14 +59,38 @@ data class FlashResult(val code: Int, val err: String, val showReboot: Boolean) 
 }
 
 object KsuCli {
-    val SHELL: Shell = createRootShell()
-    val GLOBAL_MNT_SHELL: Shell = createRootShell(true)
+    private val lock = Any()
+    @Volatile
+    private var shellCache: Shell? = null
+    @Volatile
+    private var globalShellCache: Shell? = null
+
+    fun getShell(globalMnt: Boolean = false): Shell {
+        val current = if (globalMnt) globalShellCache else shellCache
+        if (current != null && current.isAlive && current.isRoot) {
+            return current
+        }
+        synchronized(lock) {
+            val recheck = if (globalMnt) globalShellCache else shellCache
+            if (recheck != null && recheck.isAlive && recheck.isRoot) {
+                return recheck
+            }
+            if (recheck != null && !recheck.isRoot) {
+                runCatching { recheck.close() }
+            }
+            val fresh = createRootShell(globalMnt)
+            if (globalMnt) {
+                globalShellCache = fresh
+            } else {
+                shellCache = fresh
+            }
+            return fresh
+        }
+    }
 }
 
 fun getRootShell(globalMnt: Boolean = false): Shell {
-    return if (globalMnt) KsuCli.GLOBAL_MNT_SHELL else {
-        KsuCli.SHELL
-    }
+    return KsuCli.getShell(globalMnt)
 }
 
 inline fun <T> withNewRootShell(
@@ -90,26 +114,43 @@ fun Uri.getFileName(context: Context): String? {
 
 fun createRootShell(globalMnt: Boolean = false): Shell {
     Shell.enableVerboseLogging = BuildConfig.DEBUG
-    val builder = Shell.Builder.create()
-    return try {
-        if (globalMnt) {
-            builder.build(getKsuDaemonPath(), "debug", "su", "-g")
-        } else {
-            builder.build(getKsuDaemonPath(), "debug", "su")
-        }
-    } catch (e: Throwable) {
-        Log.w(TAG, "ksu failed: ", e)
-        try {
-            if (globalMnt) {
-                builder.build("su", "-mm")
-            } else {
-                builder.build("su")
-            }
+    val ksud = getKsuDaemonPath()
+    val candidates = if (globalMnt) {
+        listOf(
+            arrayOf(ksud, "debug", "su", "-g"),
+            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su", "-g"),
+            arrayOf("su", "-mm"),
+            arrayOf("/system/bin/su", "-mm"),
+            arrayOf("/data/adb/ksu/bin/su", "-mm"),
+            arrayOf("su"),
+            arrayOf("/system/bin/su"),
+            arrayOf("/vendor/bin/su"),
+        )
+    } else {
+        listOf(
+            arrayOf(ksud, "debug", "su"),
+            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su"),
+            arrayOf("su"),
+            arrayOf("/system/bin/su"),
+            arrayOf("/data/adb/ksu/bin/su"),
+            arrayOf("/vendor/bin/su"),
+        )
+    }
+    for (cmd in candidates) {
+        val shell = try {
+            Shell.Builder.create().build(*cmd)
         } catch (e: Throwable) {
-            Log.e(TAG, "su failed: ", e)
-            builder.build("sh")
+            Log.w(TAG, "root shell candidate failed (${cmd.joinToString(" ")}): ", e)
+            null
+        }
+        if (shell != null) {
+            if (shell.isRoot) {
+                return shell
+            }
+            runCatching { shell.close() }
         }
     }
+    return Shell.Builder.create().build("sh")
 }
 
 fun execKsud(args: String, newShell: Boolean = false, globalMnt: Boolean = false): Boolean {
@@ -692,7 +733,7 @@ fun getKernelInfoViaRoot(): RootKernelInfo? {
         val shell = getRootShell()
         if (!shell.isRoot) return null
         val out = shell.newJob()
-            .add("${getKsuDaemonPath()} debug version; cat /proc/kernelsu/version 2>/dev/null || true")
+            .add("${getKsuDaemonPath()} debug version 2>/dev/null || /data/adb/ksu/bin/ksud debug version 2>/dev/null || cat /proc/kernelsu/version 2>/dev/null || true")
             .to(ArrayList<String>(), null)
             .exec()
             .out

@@ -257,7 +257,7 @@ private fun StatusCard(
 ) {
     Column {
         when {
-            state.isRootAvailable && state.ksuVersion != null -> {
+            state.isRootAvailable -> {
                 val workingState = buildString {
                     if (state.isSafeMode) {
                         append(" [${stringResource(id = R.string.safe_mode)}]")
@@ -351,7 +351,7 @@ private fun StatusCard(
                                         Text(
                                             text = stringResource(
                                                 R.string.home_working_version,
-                                                "${state.ksuVersion}-${state.kernelUAPIVersion}"
+                                                "${state.ksuVersion ?: state.currentManagerVersionCode}-${state.kernelUAPIVersion ?: state.managerUAPIVersion}"
                                             ),
                                             color = Color.White.copy(alpha = 0.85f),
                                             modifier = Modifier.weight(1f, fill = false),

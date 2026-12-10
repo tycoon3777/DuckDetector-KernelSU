@@ -47,7 +47,7 @@ class HomeViewModel(
         }
     }
 
-    private val _uiState = MutableStateFlow(buildState())
+    private val _uiState = MutableStateFlow(buildState(skipRootProbe = true))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private var updateCheckInProgress = false
@@ -55,6 +55,7 @@ class HomeViewModel(
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(listener)
+        refresh()
     }
 
     override fun onCleared() {
@@ -64,7 +65,7 @@ class HomeViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            val baseState = withContext(Dispatchers.IO) { buildState() }
+            val baseState = withContext(Dispatchers.IO) { buildState(skipRootProbe = false) }
             _uiState.update { baseState.copy(latestVersionInfo = it.latestVersionInfo) }
             if (!baseState.checkUpdateEnabled || updateCheckInProgress ||
                 SystemClock.elapsedRealtime() < nextUpdateCheckAt
@@ -86,13 +87,13 @@ class HomeViewModel(
         }
     }
 
-    private fun buildState(): HomeUiState {
+    private fun buildState(skipRootProbe: Boolean = false): HomeUiState {
         val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val isOfficial = prefs.getBoolean("enable_official_launcher", false)
         val classicUi = prefs.getBoolean("classic_ui", false)
         val appName = "TycoOn SU"
         val kernelVersion = getKernelVersion()
-        val isRootAvailable = rootAvailable()
+        val isRootAvailable = if (skipRootProbe) false else rootAvailable()
         val isManager = Natives.isManager
         val managerVersion = getManagerVersion(ksuApp)
         val rootKernelInfo = if (!isManager && isRootAvailable) {
