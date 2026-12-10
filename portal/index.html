@@ -3,97 +3,134 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>KowSu/Ty KeyGate • Portal</title>
+<title>TycoOn SU KeyGate • Unified Portal</title>
 <style>
-:root{--bg:#060911;--card:rgba(15,22,36,.92);--bd:rgba(148,163,184,.18);--bd2:rgba(56,189,248,.48);--tx:#f8fafc;--mu:#94a3b8;--ac:#38bdf8;--ac2:#818cf8;--ok:#22c55e;--er:#f43f5e;--wn:#f59e0b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#060911;--card:rgba(15,22,36,.94);--bd:rgba(148,163,184,.18);--bd2:rgba(56,189,248,.48);--tx:#f8fafc;--mu:#94a3b8;--ac:#38bdf8;--ac2:#818cf8;--ok:#22c55e;--er:#f43f5e;--wn:#f59e0b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(56,189,248,.16),transparent 42%),radial-gradient(circle at 88% 20%,rgba(139,92,246,.16),transparent 45%),var(--bg);color:var(--tx);font-family:var(--sans);line-height:1.45}
-.wrap{max-width:960px;margin:0 auto;padding:18px 14px 48px;display:grid;gap:16px}
-.hdr{padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(17,24,39,.86));border:1px solid var(--bd2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
-.hdr h1{margin:0;font-size:1.38rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hdr p{margin:3px 0 0;color:var(--mu);font-size:.84rem}
-.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{padding:6px 12px;border-radius:999px;font-size:.76rem;font-weight:700;border:1px solid var(--bd);background:rgba(15,23,42,.9);color:var(--tx)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:14px}
+.hdr{padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(17,24,39,.88));border:1px solid var(--bd2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.hdr h1{margin:0;font-size:1.34rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr p{margin:3px 0 0;color:var(--mu);font-size:.82rem}
+.badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pill{padding:5px 11px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid var(--bd);background:rgba(15,23,42,.9);color:var(--tx)}
 .pill.ok{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.14);color:#86efac}
 .pill.wn{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.14);color:#fde68a}
 .pill.er{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.14);color:#fda4af}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{min-height:52px;padding:10px 14px;border-radius:14px;border:1px solid var(--bd);background:rgba(15,22,36,.85);color:var(--mu);font-weight:800;font-size:.9rem;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab small{font-size:.7rem;font-weight:600;opacity:.85}
+.tab.act{border-color:var(--ac);background:linear-gradient(135deg,rgba(2,132,199,.24),rgba(99,102,241,.22));color:#fff;box-shadow:0 0 0 1px rgba(56,189,248,.35)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:780px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-.card h2{margin:0 0 6px;font-size:1.02rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.desc{margin:0 0 12px;color:var(--mu);font-size:.82rem}
-label{display:block;font-size:.78rem;font-weight:700;color:#cbd5e1;margin:12px 0 6px}
-input,textarea{width:100%;min-height:46px;padding:11px 13px;border-radius:12px;border:1px solid var(--bd);background:#080c15;color:var(--tx);font-size:.88rem;font-family:var(--sans);outline:none}
-.mono{font-family:var(--mono);font-size:.82rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:1.0rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.desc{margin:0 0 10px;color:var(--mu);font-size:.8rem}
+label{display:block;font-size:.77rem;font-weight:700;color:#cbd5e1;margin:10px 0 5px}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:#080c15;color:var(--tx);font-size:.86rem;font-family:var(--sans);outline:none}
+.mono{font-family:var(--mono);font-size:.8rem}
 input:focus,textarea:focus{border-color:var(--ac)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{min-height:44px;padding:10px 15px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:.85rem;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;user-select:none}
+.btn{min-height:42px;padding:9px 14px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:.83rem;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;user-select:none}
 .btn:active{transform:scale(.97)}
-.btn-p{background:linear-gradient(135deg,#0284c7,#6366f1);color:#fff;width:100%;margin-top:14px}
-.btn-g{background:linear-gradient(135deg,#059669,#0284c7);color:#fff;width:100%;margin-top:14px}
-.btn-s{background:rgba(30,41,59,.88);border-color:var(--bd);color:var(--tx)}
+.btn-p{background:linear-gradient(135deg,#0284c7,#6366f1);color:#fff;width:100%;margin-top:12px}
+.btn-g{background:linear-gradient(135deg,#059669,#0284c7);color:#fff;width:100%;margin-top:12px}
+.btn-s{background:rgba(30,41,59,.9);border-color:var(--bd);color:var(--tx)}
 .btn-d{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.4);color:#fda4af}
-.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:6px}
+.vbox{padding:11px;border-radius:13px;border:1px solid var(--bd);background:rgba(8,12,21,.75);margin-top:8px}
+.vbox.focus{border-color:var(--bd2)}
+.vhead{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:700;margin-bottom:6px;color:#e2e8f0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
 .app-btn{text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--bd);background:#090e19;color:var(--tx);cursor:pointer;touch-action:manipulation;display:grid;gap:2px}
-.app-btn .nm{font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:6px}
-.app-btn .pk{font-size:.69rem;color:var(--mu);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-btn.act{border-color:var(--ac);background:rgba(56,189,248,.13);box-shadow:0 0 0 1px rgba(56,189,248,.35)}
+.app-btn .nm{font-size:.81rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.app-btn .pk{font-size:.68rem;color:var(--mu);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-btn.act{border-color:var(--ac);background:rgba(56,189,248,.14);box-shadow:0 0 0 1px rgba(56,189,248,.35)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tag{font-size:.64rem;padding:1px 5px;border-radius:5px;background:rgba(56,189,248,.16);color:#7dd3fc;margin-left:auto}
 .val-chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:36px;padding:6px 11px;border-radius:10px;border:1px solid var(--bd);background:#090e19;color:var(--mu);font-size:.78rem;font-weight:700;cursor:pointer;touch-action:manipulation}
-.chip.act{border-color:var(--ac);background:rgba(56,189,248,.15);color:#e0f2fe}
-.meta{margin-top:10px;padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.76rem;color:var(--mu);display:grid;gap:4px}
+.chip{min-height:36px;padding:6px 11px;border-radius:10px;border:1px solid var(--bd);background:#090e19;color:var(--mu);font-size:.77rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.chip.act{border-color:var(--ac);background:rgba(56,189,248,.16);color:#e0f2fe}
+.meta{margin-top:10px;padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.75rem;color:var(--mu);display:grid;gap:3px}
 .meta code{color:#7dd3fc;font-family:var(--mono);word-break:break-all}
-.out{margin-top:12px;padding:12px;border-radius:12px;background:#05080f;border:1px solid var(--bd2);font-family:var(--mono);font-size:.78rem;color:#a5f3fc;word-break:break-all;min-height:58px;white-space:pre-wrap}
-.msg{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.82rem;display:none}
+.out{margin-top:10px;padding:12px;border-radius:12px;background:#05080f;border:1px solid var(--bd2);font-family:var(--mono);font-size:.77rem;color:#a5f3fc;word-break:break-all;min-height:56px;white-space:pre-wrap}
+.msg{margin-top:8px;padding:9px 11px;border-radius:11px;font-size:.8rem;display:none}
 .msg.show{display:block}
 .msg.ok{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.42);color:#bbf7d0}
 .msg.er{background:rgba(244,63,94,.13);border:1px solid rgba(244,63,94,.42);color:#fecdd3}
 .msg.wn{background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.42);color:#fde68a}
-.hist{display:grid;gap:8px;max-height:280px;overflow-y:auto;margin-top:8px}
-.h-it{padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.78rem;display:grid;gap:5px}
-.ft{text-align:center;color:var(--mu);font-size:.78rem;margin-top:4px}
+.hist{display:grid;gap:8px;max-height:260px;overflow-y:auto;margin-top:8px}
+.h-it{padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.77rem;display:grid;gap:4px}
+.ft{text-align:center;color:var(--mu);font-size:.76rem;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hdr">
     <div>
-      <h1>KowSu/Ty KeyGate</h1>
-      <p>Isolated Ed25519 Hardware-Bound Portal &bull; <strong>By TycoOn Builds</strong></p>
+      <h1>TycoOn SU KeyGate</h1>
+      <p>Unified Ed25519 Hardware-Bound Portal &bull; <strong>By TycoOn Builds</strong></p>
     </div>
     <div class="badges">
-      <span id="vaultPill" class="pill wn">Vault Locked</span>
-      <span class="pill">Protocol: KOWSUTY1</span>
+      <span id="p10" class="pill wn">Tycoon(10)+Grok: Locked</span>
+      <span id="p3" class="pill wn">Tycoon(3): Locked</span>
     </div>
   </div>
 
+  <div class="tabs">
+    <button type="button" id="tab10" class="tab act">
+      <span>Tycoon (10) + Grok</span>
+      <small>10 Apps (TYCOON2) &amp; Grok (TYCOON1) &bull; TYC-...</small>
+    </button>
+    <button type="button" id="tab3" class="tab">
+      <span>Tycoon (3) &bull; KowSu/Ty</span>
+      <small>Roblox, Candy Crush, Ludo (KOWSUTY1) &bull; KTY-...</small>
+    </button>
+  </div>
+
   <div class="card">
-    <h2><span>1. Master Admin Vault</span><button id="toggleSec" class="btn btn-s" type="button" style="min-height:36px;padding:6px 12px;font-size:.78rem">Show</button></h2>
-    <p class="desc">Paste your 64-character hex Master Admin Secret. Each KowSu/Ty manager derives an isolated signing keypair so keys never cross-unlock across apps.</p>
-    <div class="row">
-      <input id="secIn" class="mono" type="password" placeholder="64-hex KowSu/Ty Master Admin Secret" autocomplete="off" style="flex:1 1 240px" />
-      <button id="pasteSecBtn" class="btn btn-s" type="button">Paste</button>
-      <button id="unlockBtn" class="btn btn-s" type="button" style="border-color:var(--bd2);color:#7dd3fc">Unlock &amp; Verify</button>
-      <button id="lockBtn" class="btn btn-d" type="button">Lock</button>
+    <h2>
+      <span>1. Master Admin Vaults</span>
+      <button id="toggleSec" class="btn btn-s" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Show</button>
+    </h2>
+    <p class="desc">Unlock either vault with its 64-hex Master Admin Secret. Keys stay strictly isolated per system and per app.</p>
+
+    <div id="vbox10" class="vbox focus">
+      <div class="vhead"><span>Tycoon (10) + Grok Secret</span><span id="vstat10" style="color:var(--wn)">Locked</span></div>
+      <div class="row">
+        <input id="sec10" class="mono sec-in" type="password" placeholder="Tycoon (10) + Grok 64-hex Master Secret" autocomplete="off" style="flex:1 1 210px" />
+        <button id="paste10" class="btn btn-s" type="button">Paste</button>
+        <button id="unlock10" class="btn btn-s" type="button" style="border-color:var(--bd2);color:#7dd3fc">Unlock</button>
+        <button id="lock10" class="btn btn-d" type="button">Lock</button>
+      </div>
+    </div>
+
+    <div id="vbox3" class="vbox">
+      <div class="vhead"><span>Tycoon (3) KowSu/Ty Secret</span><span id="vstat3" style="color:var(--wn)">Locked</span></div>
+      <div class="row">
+        <input id="sec3" class="mono sec-in" type="password" placeholder="Tycoon (3) KowSu/Ty 64-hex Master Secret" autocomplete="off" style="flex:1 1 210px" />
+        <button id="paste3" class="btn btn-s" type="button">Paste</button>
+        <button id="unlock3" class="btn btn-s" type="button" style="border-color:var(--bd2);color:#7dd3fc">Unlock</button>
+        <button id="lock3" class="btn btn-d" type="button">Lock</button>
+      </div>
     </div>
     <div id="vaultMsg" class="msg"></div>
   </div>
 
   <div class="grid2">
     <div class="card">
-      <h2>2. Issue App-Bound Key</h2>
-      <p class="desc">Tap the target manager app, paste user Hardware ID, and generate a <code>KOWSUTY1.</code> key.</p>
-      <label>Target Manager App (3 Apps)</label>
+      <h2 id="issueTitle">2. Issue Tycoon (10) / Grok Key</h2>
+      <p id="issueDesc" class="desc">Select an app, paste the user's Hardware ID, and generate a signed key.</p>
+      <label id="appLabel">Target App (10 Managers + Grok)</label>
       <div id="appGrid" class="app-grid"></div>
       <div class="meta">
-        <div>Selected: <strong id="metaName" style="color:#fff">-</strong> &bull; Package: <code id="metaPkg">-</code></div>
+        <div>Selected: <strong id="metaName" style="color:#fff">-</strong> &bull; Protocol: <code id="metaProto">-</code></div>
+        <div>Package: <code id="metaPkg">-</code></div>
         <div>Public Key: <code id="metaPub">-</code></div>
       </div>
 
       <label for="hwidIn">Device Hardware ID</label>
       <div class="row">
-        <input id="hwidIn" class="mono" type="text" placeholder="KTY-XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1 1 200px" />
+        <input id="hwidIn" class="mono" type="text" placeholder="TYC-XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1 1 190px" />
         <button id="pasteHwidBtn" class="btn btn-s" type="button">Paste</button>
       </div>
 
@@ -109,7 +146,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
       </div>
       <input id="customDays" type="number" min="1" max="3650" value="30" style="display:none;margin-top:8px" placeholder="Days" />
 
-      <button id="genBtn" class="btn btn-p" type="button">Generate Signed KOWSUTY1 Key</button>
+      <button id="genBtn" class="btn btn-p" type="button">Generate Signed Key</button>
       <div id="genMsg" class="msg"></div>
       <div id="genOut" class="out">Generated key will appear here...</div>
       <div class="row" style="margin-top:10px">
@@ -119,10 +156,10 @@ input:focus,textarea:focus{border-color:var(--ac)}
     </div>
 
     <div class="card">
-      <h2>3. Verify / Inspect Key</h2>
-      <p class="desc">Verify any <code>KOWSUTY1.</code> token offline against that app's Ed25519 public key.</p>
+      <h2>3. Universal Key Inspector</h2>
+      <p class="desc">Verify any <code>TYCOON1.</code> (Grok), <code>TYCOON2.</code> (Tycoon 10), or <code>KOWSUTY1.</code> (Tycoon 3) key offline.</p>
       <label for="verIn">License Key</label>
-      <textarea id="verIn" class="mono" rows="4" placeholder="Paste KOWSUTY1.<payload>.<signature>"></textarea>
+      <textarea id="verIn" class="mono" rows="4" placeholder="Paste TYCOON1..., TYCOON2..., or KOWSUTY1..."></textarea>
       <div class="row" style="margin-top:8px">
         <button id="pasteVerBtn" class="btn btn-s" type="button">Paste</button>
         <button id="verBtn" class="btn btn-g" type="button" style="flex:1;margin-top:0">Verify &amp; Decode</button>
@@ -133,19 +170,36 @@ input:focus,textarea:focus{border-color:var(--ac)}
   </div>
 
   <div class="card">
-    <h2><span>Recent Issued Keys</span><button id="clrHistBtn" class="btn btn-d" type="button" style="min-height:36px;padding:6px 12px;font-size:.78rem">Clear</button></h2>
+    <h2><span>Recent Issued Keys</span><button id="clrHistBtn" class="btn btn-d" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Clear</button></h2>
     <div id="histList" class="hist"></div>
   </div>
-  <div class="ft">KowSu/Ty KeyGate &bull; Pure-JS Offline Ed25519 &bull; By TycoOn Builds</div>
+  <div class="ft">TycoOn SU Unified KeyGate &bull; TYCOON1 + TYCOON2 + KOWSUTY1 &bull; By TycoOn Builds</div>
 </div>
 
 <script>
 (function(){
-const APPS=[
-  {id:"com.roblox.client",name:"Roblox",c:"#044ef5",pub:"f30c3f99f1bdaf60f4ecd09a28f6fb74183f29d351b525937a977e701e1615ef"},
-  {id:"com.king.candycrushsaga",name:"Candy Crush Saga",c:"#007ee5",pub:"40211632c2e939f0eb1a4a37220e455dbf6be9750e1c4fdccdec181e631a3e2e"},
-  {id:"com.ludo.king",name:"Ludo King",c:"#f59e0b",pub:"06d7366d5e7602f8dd537ba4254958685bf0dd08a5c13b5ba8496d6461550921"}
+const GROK_V1_WRAP="980319d5659288402ff66588e1af8d404d0ce868ce3eddd9123790d324425886";
+const GROK_V1_PUB="da28c9c3eac2b84756bf49651440a50f5151290e1dc70a4d51c32ff6cacada42";
+const APPS10=[
+  {id:"com.chess",name:"Chess",c:"#81b64c",p:"TYCOON2",pub:"4345d410600da491492b513c112f4f141ac8dffff6068e41dd1dc5765914448b"},
+  {id:"com.eltavine.duckdetector",name:"Duck detector",c:"#f8fafc",p:"TYCOON2",pub:"b6f50bff1cc86e0d37b794283f5d3f2420dfacd92cb99099c187c40619c2dcdf"},
+  {id:"com.spotify.music",name:"Spotify",c:"#1ed760",p:"TYCOON2",pub:"9e19b2563fffa022e61437e23b90a6733f61a8bbe64966927ce53e6525f13fb7"},
+  {id:"ai.perplexity.app.android",name:"Perplexity",c:"#22b8cf",p:"TYCOON2",pub:"383f090e280645580bba470cf26f6adbcc37c43054fcd14414652a0e4cb587f2"},
+  {id:"com.netflix.mediaclient",name:"Netflix",c:"#e50914",p:"TYCOON2",pub:"2e2b270ed8fd18933a29deaae261e487b812764c6e4c1a3ab047a70428a17556"},
+  {id:"com.pinterest",name:"Pinterest",c:"#e60023",p:"TYCOON2",pub:"7078a8ef72a4b665c33401afa9874b0a6d5b022cb64447c99d0b2c9b20f539e9"},
+  {id:"com.mventus.selfcare.activity",name:"Vi App",c:"#ee2737",p:"TYCOON2",pub:"b842f313d7212bf5a2a6532eb0f8e024cfd4712acde05f989013b1a5098c6fc4"},
+  {id:"com.linkedin.android",name:"linkedin",c:"#0a66c2",p:"TYCOON2",pub:"fa4744648edfe87db3f81db42a650c3f3119cba2ebdec60351ffd5bb3474c1cf"},
+  {id:"money.super.payments",name:"Supermoney",c:"#6366f1",p:"TYCOON2",pub:"99df5551725e259280ee87ebaf11965259e2e5a367d73a12755ef8459cbbbd10"},
+  {id:"com.miui.weather2",name:"Weather",c:"#38bdf8",p:"TYCOON2",pub:"d8d70b8361c279322f522269ef9f64bae790d22b528af512185a3ab6ab70a20e"},
+  {id:"ai.x.grok",name:"Grok (APK v1)",c:"#e2e8f0",p:"TYCOON1",pub:GROK_V1_PUB}
 ];
+const APPS3=[
+  {id:"com.roblox.client",name:"Roblox",c:"#044ef5",p:"KOWSUTY1",pub:"f30c3f99f1bdaf60f4ecd09a28f6fb74183f29d351b525937a977e701e1615ef"},
+  {id:"com.king.candycrushsaga",name:"Candy Crush Saga",c:"#007ee5",p:"KOWSUTY1",pub:"40211632c2e939f0eb1a4a37220e455dbf6be9750e1c4fdccdec181e631a3e2e"},
+  {id:"com.ludo.king",name:"Ludo King",c:"#f59e0b",p:"KOWSUTY1",pub:"06d7366d5e7602f8dd537ba4254958685bf0dd08a5c13b5ba8496d6461550921"}
+];
+const GROK_V2_PUB="ee46893bfe8080194dc69eccaaeb219c50c7c870069c72a26ac145b19f8ab820";
+
 const K=[0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n];
 const M64=(1n<<64n)-1n;
 const rr=(x,n)=>((x>>BigInt(n))|(x<<BigInt(64-n)))&M64;
@@ -204,51 +258,96 @@ const hex=u=>Array.from(u,b=>b.toString(16).padStart(2,"0")).join("");
 const unhex=s=>{const c=s.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(c))return null;const o=new Uint8Array(32);for(let i=0;i<32;i++)o[i]=parseInt(c.slice(i*2,i*2+2),16);return o;};
 const b64u=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
 const unb64u=s=>{const b=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
-const seedFor=(m,id)=>sha512(new TextEncoder().encode("KOWSUTY_MASTER_V1:"+id+":"+m)).slice(0,32);
-
-const $=id=>document.getElementById(id),MS="kowsuty_keygate_master_secret",HS="kowsuty_keygate_history_v1";
-let unlocked=null,selApp=APPS[0],selDays="30",lastKey="";
-const msg=(el,t,tx)=>{el.className="msg show "+t;el.textContent=tx;};
-
-function renderApps(){
-  const grid=$("appGrid");grid.innerHTML="";
-  APPS.forEach(a=>{
-    const b=document.createElement("button");
-    b.type="button";
-    b.className="app-btn"+(a.id===selApp.id?" act":"");
-    b.innerHTML=`<span class="nm"><span class="dot" style="background:${a.c}"></span>${a.name}</span><span class="pk">${a.id}</span>`;
-    b.onclick=()=>{selApp=a;renderApps();};
-    grid.appendChild(b);
-  });
-  $("metaName").textContent=selApp.name;
-  $("metaPkg").textContent=selApp.id;
-  $("metaPub").textContent=selApp.pub;
+const te=s=>new TextEncoder().encode(s);
+const seed10=(m,id)=>sha512(te("TYCOON_MASTER_V2:"+id+":"+m)).slice(0,32);
+const seed3=(m,id)=>sha512(te("KOWSUTY_MASTER_V1:"+id+":"+m)).slice(0,32);
+function grokV1Seed(m){
+  const w=unhex(GROK_V1_WRAP),pad=sha512(te("TYCOON_GROK_V1_WRAP:"+m)).slice(0,32);
+  const o=new Uint8Array(32);for(let i=0;i<32;i++)o[i]=w[i]^pad[i];return o;
 }
 
-function unlock(raw,silent){
+const $=id=>document.getElementById(id);
+const MS10="tycoon_keygate_master_secret",MS3="kowsuty_keygate_master_secret",HS="tycoon_unified_history_v1";
+let sec="ty10",un10=null,un3=null,sel10=APPS10[0],sel3=APPS3[0],selDays="30",lastKey="";
+const msg=(el,t,tx)=>{el.className="msg show "+t;el.textContent=tx;};
+
+function curList(){return sec==="ty10"?APPS10:APPS3;}
+function curApp(){return sec==="ty10"?sel10:sel3;}
+
+function renderSection(){
+  $("tab10").className="tab"+(sec==="ty10"?" act":"");
+  $("tab3").className="tab"+(sec==="ty3"?" act":"");
+  $("vbox10").className="vbox"+(sec==="ty10"?" focus":"");
+  $("vbox3").className="vbox"+(sec==="ty3"?" focus":"");
+  $("issueTitle").textContent=sec==="ty10"?"2. Issue Tycoon (10) / Grok Key":"2. Issue Tycoon (3) KowSu/Ty Key";
+  $("appLabel").textContent=sec==="ty10"?"Target App (10 Managers + Grok)":"Target App (3 KowSu/Ty Managers)";
+  $("hwidIn").placeholder=sec==="ty10"?"TYC-XXXX-XXXX-XXXX-XXXX":"KTY-XXXX-XXXX-XXXX-XXXX";
+  renderApps();
+}
+
+function renderApps(){
+  const grid=$("appGrid"),list=curList(),act=curApp();
+  grid.innerHTML="";
+  list.forEach(a=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="app-btn"+(a.id===act.id?" act":"");
+    const tag=a.p==="TYCOON1"?'<span class="tag">TYCOON1</span>':"";
+    b.innerHTML=`<span class="nm"><span class="dot" style="background:${a.c}"></span>${a.name}${tag}</span><span class="pk">${a.id}</span>`;
+    b.onclick=()=>{if(sec==="ty10")sel10=a;else sel3=a;renderApps();};
+    grid.appendChild(b);
+  });
+  $("metaName").textContent=act.name;
+  $("metaProto").textContent=act.p;
+  $("metaPkg").textContent=act.id;
+  $("metaPub").textContent=act.pub;
+  $("genBtn").textContent=`Generate ${act.p} Key for ${act.name}`;
+}
+
+function unlockVault(which,raw,silent){
   const c=(raw||"").trim().toLowerCase();
+  const is10=which==="ty10",pill=$(is10?"p10":"p3"),vst=$(is10?"vstat10":"vstat3");
   if(!/^[0-9a-f]{64}$/.test(c)){
-    unlocked=null;$("vaultPill").className="pill er";$("vaultPill").textContent="Invalid Secret";
-    if(!silent)msg($("vaultMsg"),"er","Master Admin Secret must be exactly 64 hex characters.");return;
+    if(is10)un10=null;else un3=null;
+    pill.className="pill er";pill.textContent=(is10?"Tycoon(10)+Grok: ":"Tycoon(3): ")+"Bad Hex";
+    vst.style.color="var(--er)";vst.textContent="Invalid Hex";
+    if(!silent)msg($("vaultMsg"),"er","Master Admin Secret must be 64 hex chars.");return;
   }
   let bad=0;
-  for(const a of APPS)if(hex(edPub(seedFor(c,a.id)))!==a.pub)bad++;
-  if(bad){
-    unlocked=null;$("vaultPill").className="pill er";$("vaultPill").textContent="Key Mismatch";
-    msg($("vaultMsg"),"er",`Secret failed verification on ${bad}/${APPS.length} apps.`);return;
+  if(is10){
+    for(const a of APPS10){
+      const s=a.p==="TYCOON1"?grokV1Seed(c):seed10(c,a.id);
+      if(hex(edPub(s))!==a.pub)bad++;
+    }
+    if(bad){un10=null;pill.className="pill er";pill.textContent="Tycoon(10)+Grok: Mismatch";vst.style.color="var(--er)";vst.textContent="Wrong Secret";msg($("vaultMsg"),"er",`Tycoon (10) secret mismatch (${bad}/${APPS10.length}).`);return;}
+    un10=c;try{localStorage.setItem(MS10,c);}catch{}
+    pill.className="pill ok";pill.textContent="Tycoon(10)+Grok: Ready (11)";
+    vst.style.color="var(--ok)";vst.textContent="Unlocked (10 Apps + Grok)";
+    if(!silent)msg($("vaultMsg"),"ok","Tycoon (10) + Grok Vault unlocked!");
+  }else{
+    for(const a of APPS3)if(hex(edPub(seed3(c,a.id)))!==a.pub)bad++;
+    if(bad){un3=null;pill.className="pill er";pill.textContent="Tycoon(3): Mismatch";vst.style.color="var(--er)";vst.textContent="Wrong Secret";msg($("vaultMsg"),"er",`Tycoon (3) secret mismatch (${bad}/${APPS3.length}).`);return;}
+    un3=c;try{localStorage.setItem(MS3,c);}catch{}
+    pill.className="pill ok";pill.textContent="Tycoon(3): Ready (3)";
+    vst.style.color="var(--ok)";vst.textContent="Unlocked (3 Apps)";
+    if(!silent)msg($("vaultMsg"),"ok","Tycoon (3) KowSu/Ty Vault unlocked!");
   }
-  unlocked=c;try{localStorage.setItem(MS,c);}catch{}
-  $("vaultPill").className="pill ok";$("vaultPill").textContent="Vault Unlocked (3/3)";
-  msg($("vaultMsg"),"ok","Vault unlocked! All 3 per-app Ed25519 keys verified.");
+}
+
+function lockVault(which){
+  const is10=which==="ty10";
+  if(is10){un10=null;$("sec10").value="";try{localStorage.removeItem(MS10);}catch{}$("p10").className="pill wn";$("p10").textContent="Tycoon(10)+Grok: Locked";$("vstat10").style.color="var(--wn)";$("vstat10").textContent="Locked";}
+  else{un3=null;$("sec3").value="";try{localStorage.removeItem(MS3);}catch{}$("p3").className="pill wn";$("p3").textContent="Tycoon(3): Locked";$("vstat3").style.color="var(--wn)";$("vstat3").textContent="Locked";}
+  msg($("vaultMsg"),"wn",(is10?"Tycoon (10) + Grok":"Tycoon (3)")+" vault locked.");
 }
 
 function renderHist(){
   let items=[];try{items=JSON.parse(localStorage.getItem(HS)||"[]");}catch{}
   const hl=$("histList");hl.innerHTML="";
-  if(!items.length){hl.innerHTML=`<div style="color:var(--mu);font-size:.82rem">No keys issued yet.</div>`;return;}
+  if(!items.length){hl.innerHTML=`<div style="color:var(--mu);font-size:.8rem">No keys issued yet.</div>`;return;}
   items.forEach(it=>{
     const d=document.createElement("div");d.className="h-it";
-    d.innerHTML=`<div class="row" style="justify-content:space-between"><strong>${it.appName} <span style="color:var(--mu)">(${it.appId})</span></strong><span style="color:var(--mu)">${it.when}</span></div><div>HWID: <code>${it.hwid}</code> &bull; Expiry: <strong>${it.expLabel}</strong></div><div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7dd3fc">${it.key}</code><button type="button" class="btn btn-s" style="min-height:32px;padding:4px 10px;font-size:.75rem">Copy</button></div>`;
+    d.innerHTML=`<div class="row" style="justify-content:space-between"><strong>[${it.proto||"KEY"}] ${it.appName} <span style="color:var(--mu)">(${it.appId})</span></strong><span style="color:var(--mu)">${it.when}</span></div><div>HWID: <code>${it.hwid}</code> &bull; Expiry: <strong>${it.expLabel}</strong></div><div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7dd3fc">${it.key}</code><button type="button" class="btn btn-s" style="min-height:30px;padding:4px 10px;font-size:.74rem">Copy</button></div>`;
     d.querySelector("button").onclick=()=>navigator.clipboard?.writeText(it.key);
     hl.appendChild(d);
   });
@@ -258,12 +357,21 @@ async function pasteTo(el){
   try{const t=await navigator.clipboard.readText();if(t)el.value=t.trim();}catch{}
 }
 
-$("toggleSec").onclick=()=>{const h=$("secIn").type==="password";$("secIn").type=h?"text":"password";$("toggleSec").textContent=h?"Hide":"Show";};
-$("pasteSecBtn").onclick=()=>pasteTo($("secIn"));
+$("tab10").onclick=()=>{sec="ty10";renderSection();};
+$("tab3").onclick=()=>{sec="ty3";renderSection();};
+$("toggleSec").onclick=()=>{
+  const show=$("sec10").type==="password";
+  $("sec10").type=show?"text":"password";$("sec3").type=show?"text":"password";
+  $("toggleSec").textContent=show?"Hide":"Show";
+};
+$("paste10").onclick=()=>pasteTo($("sec10"));
+$("paste3").onclick=()=>pasteTo($("sec3"));
+$("unlock10").onclick=()=>unlockVault("ty10",$("sec10").value,false);
+$("unlock3").onclick=()=>unlockVault("ty3",$("sec3").value,false);
+$("lock10").onclick=()=>lockVault("ty10");
+$("lock3").onclick=()=>lockVault("ty3");
 $("pasteHwidBtn").onclick=()=>pasteTo($("hwidIn"));
 $("pasteVerBtn").onclick=()=>pasteTo($("verIn"));
-$("unlockBtn").onclick=()=>unlock($("secIn").value,false);
-$("lockBtn").onclick=()=>{unlocked=null;$("secIn").value="";try{localStorage.removeItem(MS);}catch{}$("vaultPill").className="pill wn";$("vaultPill").textContent="Vault Locked";msg($("vaultMsg"),"wn","Vault locked.");};
 
 document.querySelectorAll("#valChips .chip").forEach(ch=>{
   ch.onclick=()=>{
@@ -274,23 +382,35 @@ document.querySelectorAll("#valChips .chip").forEach(ch=>{
 });
 
 $("genBtn").onclick=()=>{
-  if(!unlocked){msg($("genMsg"),"er","Unlock Master Admin Vault first.");return;}
+  const act=curApp(),is10=sec==="ty10",secret=is10?un10:un3;
+  if(!secret){msg($("genMsg"),"er",`Unlock ${is10?"Tycoon (10) + Grok":"Tycoon (3) KowSu/Ty"} Vault first.`);return;}
   const hwid=$("hwidIn").value.trim().toUpperCase();
-  if(!/^KTY-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(hwid)){
-    msg($("genMsg"),"er","Invalid Hardware ID (expected KTY-XXXX-XXXX-XXXX-XXXX).");return;
-  }
+  if(is10&&hwid.startsWith("KTY-")){msg($("genMsg"),"er","That is a Tycoon (3) HWID (KTY-...). Tap the Tycoon (3) tab above!");return;}
+  if(!is10&&hwid.startsWith("TYC-")){msg($("genMsg"),"er","That is a Tycoon (10) / Grok HWID (TYC-...). Tap the Tycoon (10) + Grok tab above!");return;}
+  const rx=is10?/^TYC-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/:/^KTY-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  if(!rx.test(hwid)){msg($("genMsg"),"er",`Invalid HWID format (expected ${is10?"TYC":"KTY"}-XXXX-XXXX-XXXX-XXXX).`);return;}
   let days=selDays==="custom"?parseInt($("customDays").value,10):parseInt(selDays,10);
   if(isNaN(days)||days<0)days=0;
   const now=Math.floor(Date.now()/1000),exp=days===0?0:now+days*86400;
   const r=new Uint8Array(6);crypto.getRandomValues(r);
-  const pl=new TextEncoder().encode(`v1|${selApp.id}|${hwid}|${exp}|${hex(r).toUpperCase()}`);
-  const tok=`KOWSUTY1.${b64u(pl)}.${b64u(edSign(pl,seedFor(unlocked,selApp.id)))}`;
+  const nonce=hex(r).toUpperCase();
+  let pl,tok;
+  if(act.p==="TYCOON1"){
+    pl=te(`v1|${hwid}|${exp}|${nonce}`);
+    tok=`TYCOON1.${b64u(pl)}.${b64u(edSign(pl,grokV1Seed(secret)))}`;
+  }else if(act.p==="TYCOON2"){
+    pl=te(`v2|${act.id}|${hwid}|${exp}|${nonce}`);
+    tok=`TYCOON2.${b64u(pl)}.${b64u(edSign(pl,seed10(secret,act.id)))}`;
+  }else{
+    pl=te(`v1|${act.id}|${hwid}|${exp}|${nonce}`);
+    tok=`KOWSUTY1.${b64u(pl)}.${b64u(edSign(pl,seed3(secret,act.id)))}`;
+  }
   lastKey=tok;$("genOut").textContent=tok;
   const expLabel=exp===0?"Lifetime":new Date(exp*1000).toLocaleDateString();
-  msg($("genMsg"),"ok",`Signed key generated for ${selApp.name} (${selApp.id}).`);
+  msg($("genMsg"),"ok",`Signed ${act.p} key generated for ${act.name} (${act.id}).`);
   try{
     const hist=JSON.parse(localStorage.getItem(HS)||"[]");
-    hist.unshift({appName:selApp.name,appId:selApp.id,hwid,expLabel,key:tok,when:new Date().toLocaleString()});
+    hist.unshift({proto:act.p,appName:act.name,appId:act.id,hwid,expLabel,key:tok,when:new Date().toLocaleString()});
     localStorage.setItem(HS,JSON.stringify(hist.slice(0,30)));renderHist();
   }catch{}
 };
@@ -299,30 +419,46 @@ $("copyBtn").onclick=()=>{if(!lastKey)return;navigator.clipboard?.writeText(last
 $("inspectBtn").onclick=()=>{if(!lastKey)return;$("verIn").value=lastKey;$("verBtn").click();};
 
 $("verBtn").onclick=()=>{
-  const raw=$("verIn").value.trim();
-  if(!raw.startsWith("KOWSUTY1.")){msg($("verMsg"),"er","Expected KOWSUTY1.<payload>.<signature>.");$("verOut").textContent="-";return;}
-  const pts=raw.split(".");if(pts.length!==3){msg($("verMsg"),"er","Malformed token.");return;}
+  const raw=$("verIn").value.trim(),pts=raw.split(".");
+  if(pts.length!==3||(!raw.startsWith("TYCOON1.")&&!raw.startsWith("TYCOON2.")&&!raw.startsWith("KOWSUTY1."))){
+    msg($("verMsg"),"er","Expected TYCOON1., TYCOON2., or KOWSUTY1. token.");$("verOut").textContent="-";return;
+  }
   try{
-    const pl=unb64u(pts[1]),sig=unb64u(pts[2]),seg=new TextDecoder().decode(pl).split("|");
-    if(seg.length!==5||seg[0]!=="v1"){msg($("verMsg"),"er","Invalid v1 payload.");return;}
-    const[,appId,hwid,expS,nonce]=seg,app=APPS.find(a=>a.id===appId);
-    if(!app){msg($("verMsg"),"er","Unknown App ID: "+appId);return;}
-    const ok=edVer(pl,sig,unhex(app.pub)),exp=Number(expS),expired=exp>0&&Math.floor(Date.now()/1000)>exp;
-    $("verOut").textContent=`App Name  : ${app.name}\nPackage   : ${app.id}\nHWID      : ${hwid}\nExpiry    : ${exp===0?"Lifetime":new Date(exp*1000).toISOString()}${expired?" [EXPIRED]":""}\nNonce     : ${nonce}\nSignature : ${ok?"VALID Ed25519":"INVALID"}`;
+    const proto=pts[0],pl=unb64u(pts[1]),sig=unb64u(pts[2]),seg=new TextDecoder().decode(pl).split("|");
+    let appName,appId,hwid,expS,nonce,pubHex;
+    if(proto==="TYCOON1"){
+      if(seg.length!==4||seg[0]!=="v1"){msg($("verMsg"),"er","Invalid TYCOON1 payload.");return;}
+      [,hwid,expS,nonce]=seg;appName="Grok (Installed APK v1)";appId="ai.x.grok";pubHex=GROK_V1_PUB;
+    }else if(proto==="TYCOON2"){
+      if(seg.length!==5||seg[0]!=="v2"){msg($("verMsg"),"er","Invalid TYCOON2 payload.");return;}
+      [,appId,hwid,expS,nonce]=seg;
+      const f=APPS10.find(a=>a.id===appId&&a.p==="TYCOON2");
+      if(f){appName=f.name;pubHex=f.pub;}else if(appId==="ai.x.grok"){appName="Grok (v2)";pubHex=GROK_V2_PUB;}else{msg($("verMsg"),"er","Unknown TYCOON2 App: "+appId);return;}
+    }else{
+      if(seg.length!==5||seg[0]!=="v1"){msg($("verMsg"),"er","Invalid KOWSUTY1 payload.");return;}
+      [,appId,hwid,expS,nonce]=seg;
+      const f=APPS3.find(a=>a.id===appId);
+      if(!f){msg($("verMsg"),"er","Unknown KOWSUTY1 App: "+appId);return;}
+      appName=f.name;pubHex=f.pub;
+    }
+    const ok=edVer(pl,sig,unhex(pubHex)),exp=Number(expS),expired=exp>0&&Math.floor(Date.now()/1000)>exp;
+    $("verOut").textContent=`Protocol  : ${proto}\nApp Name  : ${appName}\nPackage   : ${appId}\nHWID      : ${hwid}\nExpiry    : ${exp===0?"Lifetime":new Date(exp*1000).toISOString()}${expired?" [EXPIRED]":""}\nNonce     : ${nonce}\nSignature : ${ok?"VALID Ed25519":"INVALID"}`;
     if(!ok)msg($("verMsg"),"er","Invalid signature!");
     else if(expired)msg($("verMsg"),"wn","Signature authentic, license expired.");
-    else msg($("verMsg"),"ok",`Verified exclusively for ${app.name} (${app.id}).`);
+    else msg($("verMsg"),"ok",`Verified exclusively for ${appName} (${proto}).`);
   }catch(e){msg($("verMsg"),"er","Decode error: "+e.message);}
 };
 
 $("clrHistBtn").onclick=()=>{try{localStorage.removeItem(HS);}catch{}renderHist();};
 
 try{
-  renderApps();renderHist();
-  let sv=null;try{sv=localStorage.getItem(MS);}catch{}
-  if(sv){$("secIn").value=sv;unlock(sv,true);}
+  renderSection();renderHist();
+  let sv10=null;try{sv10=localStorage.getItem(MS10);}catch{}
+  let sv3=null;try{sv3=localStorage.getItem(MS3);}catch{}
+  if(sv10){$("sec10").value=sv10;unlockVault("ty10",sv10,true);}
+  if(sv3){$("sec3").value=sv3;unlockVault("ty3",sv3,true);}
 }catch(e){
-  $("vaultPill").className="pill er";$("vaultPill").textContent="Init Error";
+  $("p10").className="pill er";$("p10").textContent="Init Error";
   msg($("vaultMsg"),"er","Script error: "+e.message);
 }
 })();
