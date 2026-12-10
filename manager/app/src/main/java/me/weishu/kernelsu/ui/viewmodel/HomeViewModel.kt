@@ -52,6 +52,8 @@ class HomeViewModel(
 
     private var updateCheckInProgress = false
     private var nextUpdateCheckAt = 0L
+    private var refreshInProgress = false
+    private var refreshPending = false
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -64,25 +66,37 @@ class HomeViewModel(
     }
 
     fun refresh() {
+        if (refreshInProgress) {
+            refreshPending = true
+            return
+        }
+        refreshInProgress = true
         viewModelScope.launch {
-            val baseState = withContext(Dispatchers.IO) { buildState(skipRootProbe = false) }
-            _uiState.update { baseState.copy(latestVersionInfo = it.latestVersionInfo) }
-            if (!baseState.checkUpdateEnabled || updateCheckInProgress ||
-                SystemClock.elapsedRealtime() < nextUpdateCheckAt
-            ) return@launch
-
-            updateCheckInProgress = true
             try {
-                val latestVersionInfo = checkNewVersion()
-                val interval = if (latestVersionInfo.versionCode > 0) {
-                    _uiState.update { it.copy(latestVersionInfo = latestVersionInfo) }
-                    UPDATE_CHECK_INTERVAL_MILLIS
-                } else {
-                    UPDATE_RETRY_INTERVAL_MILLIS
-                }
-                nextUpdateCheckAt = SystemClock.elapsedRealtime() + interval
+                do {
+                    refreshPending = false
+                    val baseState = withContext(Dispatchers.IO) { buildState(skipRootProbe = false) }
+                    _uiState.update { baseState.copy(latestVersionInfo = it.latestVersionInfo) }
+                    if (baseState.checkUpdateEnabled && !updateCheckInProgress &&
+                        SystemClock.elapsedRealtime() >= nextUpdateCheckAt
+                    ) {
+                        updateCheckInProgress = true
+                        try {
+                            val latestVersionInfo = checkNewVersion()
+                            val interval = if (latestVersionInfo.versionCode > 0) {
+                                _uiState.update { it.copy(latestVersionInfo = latestVersionInfo) }
+                                UPDATE_CHECK_INTERVAL_MILLIS
+                            } else {
+                                UPDATE_RETRY_INTERVAL_MILLIS
+                            }
+                            nextUpdateCheckAt = SystemClock.elapsedRealtime() + interval
+                        } finally {
+                            updateCheckInProgress = false
+                        }
+                    }
+                } while (refreshPending)
             } finally {
-                updateCheckInProgress = false
+                refreshInProgress = false
             }
         }
     }
@@ -146,6 +160,11 @@ class HomeViewModel(
                     Os.prctl(21 /* PR_GET_SECCOMP */, 0, 0, 0, 0)
                 }.getOrDefault(-1),
             ),
+            rootProbeReport = if (!skipRootProbe && !isRootAvailable) {
+                me.weishu.kernelsu.ui.util.getRootProbeReport()
+            } else {
+                ""
+            },
         )
     }
 }

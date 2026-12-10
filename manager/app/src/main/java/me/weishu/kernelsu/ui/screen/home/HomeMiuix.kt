@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -176,6 +177,8 @@ fun HomePagerMiuix(
                         )
                         InfoCard(
                             systemInfo = state.systemInfo,
+                            rootProbeReport = if (!state.isRootAvailable) state.rootProbeReport else "",
+                            onRetryRoot = actions.onRetryRootClick,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         SupportLinks(
@@ -479,6 +482,8 @@ private fun SupportLinks(
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
+    rootProbeReport: String = "",
+    onRetryRoot: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     @Composable
@@ -486,10 +491,11 @@ private fun InfoCard(
         icon: ImageVector,
         title: String,
         content: String,
-        bottomPadding: Dp = 24.dp
+        bottomPadding: Dp = 24.dp,
+        rowModifier: Modifier = Modifier,
     ) {
         Row(
-            modifier = Modifier
+            modifier = rowModifier
                 .fillMaxWidth()
                 .padding(bottom = bottomPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -573,8 +579,17 @@ private fun InfoCard(
                     icon = MiuixIcons.Symbol.Filter.toImageVector(weight = SymbolWeights.Medium),
                     title = stringResource(R.string.home_seccomp_status),
                     content = seccompDisplay,
-                    bottomPadding = 0.dp,
+                    bottomPadding = if (rootProbeReport.isNotEmpty()) 24.dp else 0.dp,
                 )
+                if (rootProbeReport.isNotEmpty()) {
+                    InfoText(
+                        icon = MiuixIcons.Symbol.Security2.toImageVector(weight = SymbolWeights.Medium),
+                        title = "Root check (tap to retry)",
+                        content = rootProbeReport,
+                        bottomPadding = 0.dp,
+                        rowModifier = Modifier.clickable { onRetryRoot() },
+                    )
+                }
             }
         }
     }

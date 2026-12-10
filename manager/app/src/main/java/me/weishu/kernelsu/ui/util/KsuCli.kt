@@ -118,44 +118,127 @@ fun Uri.getFileName(context: Context): String? {
     return fileName
 }
 
+@Volatile
+private var lastRootProbeReport: String = ""
+
+@Volatile
+private var oneShotRootDetected: Boolean = false
+
+fun getRootProbeReport(): String = lastRootProbeReport
+
+private fun runBoundedProbe(cmd: Array<String>, stdinCmd: String?): Pair<Boolean, String> {
+    val label = cmd.firstOrNull()?.substringAfterLast('/') ?: "?"
+    return try {
+        val process = ProcessBuilder(*cmd)
+            .redirectErrorStream(true)
+            .start()
+        if (stdinCmd != null) {
+            runCatching {
+                process.outputStream.use { os ->
+                    os.write(stdinCmd.toByteArray())
+                    os.flush()
+                }
+            }
+        } else {
+            runCatching { process.outputStream.close() }
+        }
+        val finished = process.waitFor(1500, TimeUnit.MILLISECONDS)
+        if (!finished) {
+            process.destroyForcibly()
+            return false to "$label:timeout"
+        }
+        val out = runCatching {
+            process.inputStream.bufferedReader().readText().trim()
+        }.getOrDefault("")
+        val code = process.exitValue()
+        if (out.contains("uid=0")) {
+            true to "$label:ok"
+        } else {
+            val detail = out.replace('\n', ' ').trim().take(32)
+            false to if (detail.isNotEmpty()) "$label:e$code($detail)" else "$label:e$code"
+        }
+    } catch (e: Throwable) {
+        val msg = e.message?.substringAfterLast(": ")?.take(28) ?: e.javaClass.simpleName
+        false to "$label:$msg"
+    }
+}
+
 fun createRootShell(globalMnt: Boolean = false): Shell {
     Shell.enableVerboseLogging = BuildConfig.DEBUG
     val ksud = getKsuDaemonPath()
     val candidates = if (globalMnt) {
         listOf(
-            arrayOf(ksud, "debug", "su", "-g"),
-            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su", "-g"),
             arrayOf("su", "-mm"),
             arrayOf("/system/bin/su", "-mm"),
             arrayOf("/data/adb/ksu/bin/su", "-mm"),
-            arrayOf("su"),
-            arrayOf("/system/bin/su"),
-            arrayOf("/vendor/bin/su"),
-        )
-    } else {
-        listOf(
-            arrayOf(ksud, "debug", "su"),
-            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su"),
+            arrayOf("/vendor/bin/su", "-mm"),
+            arrayOf("/sbin/su", "-mm"),
+            arrayOf("/debug_ramdisk/su", "-mm"),
             arrayOf("su"),
             arrayOf("/system/bin/su"),
             arrayOf("/data/adb/ksu/bin/su"),
             arrayOf("/vendor/bin/su"),
+            arrayOf(ksud, "debug", "su", "-g"),
+            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su", "-g"),
+        )
+    } else {
+        listOf(
+            arrayOf("su"),
+            arrayOf("/system/bin/su"),
+            arrayOf("/data/adb/ksu/bin/su"),
+            arrayOf("/vendor/bin/su"),
+            arrayOf("/sbin/su"),
+            arrayOf("/debug_ramdisk/su"),
+            arrayOf(ksud, "debug", "su"),
+            arrayOf("/data/adb/ksu/bin/ksud", "debug", "su"),
         )
     }
+    val notes = ArrayList<String>(candidates.size)
+    var foundOneShot = false
     for (cmd in candidates) {
-        val shell = try {
-            Shell.Builder.create().build(*cmd)
-        } catch (e: Throwable) {
-            Log.w(TAG, "root shell candidate failed (${cmd.joinToString(" ")}): ", e)
-            null
+        val bin = cmd[0]
+        if (bin.startsWith("/") && !File(bin).exists()) {
+            notes.add("${bin.substringAfterLast('/')}:missing")
+            continue
         }
-        if (shell != null) {
-            if (shell.isRoot) {
-                return shell
+        val (stdinOk, stdinNote) = runBoundedProbe(cmd, "id\nexit\n")
+        if (stdinOk) {
+            foundOneShot = true
+        }
+        val isKsud = bin.endsWith("ksud") || bin.endsWith("libksud.so")
+        val canTryLibsu = stdinOk || (!isKsud && !stdinNote.endsWith(":timeout"))
+        var oneShotOk = false
+        if (!stdinOk && !isKsud && (cmd.size == 1 || (cmd.size == 2 && cmd[1] == "-mm"))) {
+            val (cOk, _) = runBoundedProbe(arrayOf(bin, "-c", "id"), null)
+            if (cOk) {
+                oneShotOk = true
+                foundOneShot = true
             }
-            runCatching { shell.close() }
         }
+        if (canTryLibsu || oneShotOk) {
+            val shell = try {
+                Shell.Builder.create().build(*cmd)
+            } catch (e: Throwable) {
+                Log.w(TAG, "root shell candidate failed (${cmd.joinToString(" ")}): ", e)
+                null
+            }
+            if (shell != null) {
+                if (shell.isRoot) {
+                    oneShotRootDetected = true
+                    lastRootProbeReport = "ok(${bin.substringAfterLast('/')})"
+                    return shell
+                }
+                runCatching { shell.close() }
+                notes.add(if (oneShotOk || stdinOk) "${bin.substringAfterLast('/')}:1shot-ok/libsu-nonroot" else stdinNote)
+                continue
+            }
+        }
+        notes.add(if (oneShotOk) "${bin.substringAfterLast('/')}:c-ok/libsu-fail" else stdinNote)
     }
+    oneShotRootDetected = foundOneShot
+    val mgr = runCatching { Natives.isManager }.getOrDefault(false)
+    val ver = runCatching { Natives.version }.getOrNull()?.toString() ?: "-"
+    lastRootProbeReport = "mgr=$mgr ver=$ver | ${notes.distinct().take(5).joinToString(", ")}"
     return Shell.Builder.create().build("sh")
 }
 
@@ -737,13 +820,30 @@ data class RootKernelInfo(val version: Int, val uapiVersion: Int)
 fun getKernelInfoViaRoot(): RootKernelInfo? {
     return runCatching {
         val shell = getRootShell()
-        if (!shell.isRoot) return null
-        val out = shell.newJob()
-            .add("${getKsuDaemonPath()} debug version 2>/dev/null || /data/adb/ksu/bin/ksud debug version 2>/dev/null || cat /proc/kernelsu/version 2>/dev/null || true")
-            .to(ArrayList<String>(), null)
-            .exec()
-            .out
-            .joinToString("\n")
+        val cmd = "${getKsuDaemonPath()} debug version 2>/dev/null || /data/adb/ksu/bin/ksud debug version 2>/dev/null || cat /proc/kernelsu/version 2>/dev/null || true"
+        val out = if (shell.isRoot) {
+            shell.newJob()
+                .add(cmd)
+                .to(ArrayList<String>(), null)
+                .exec()
+                .out
+                .joinToString("\n")
+        } else if (oneShotRootDetected) {
+            listOf("su", "/system/bin/su", "/data/adb/ksu/bin/su")
+                .firstNotNullOfOrNull { suBin ->
+                    runCatching {
+                        val p = ProcessBuilder(suBin, "-c", cmd).redirectErrorStream(true).start()
+                        if (p.waitFor(1500, TimeUnit.MILLISECONDS)) {
+                            p.inputStream.bufferedReader().readText()
+                        } else {
+                            p.destroyForcibly()
+                            null
+                        }
+                    }.getOrNull()?.takeIf { it.isNotBlank() }
+                }.orEmpty()
+        } else {
+            return null
+        }
         val nums = Regex("\\d+").findAll(out).mapNotNull { it.value.toIntOrNull() }.toList()
         if (nums.isNotEmpty()) {
             RootKernelInfo(nums[0], nums.getOrElse(1) { Natives.managerUAPIVersion })
@@ -754,8 +854,11 @@ fun getKernelInfoViaRoot(): RootKernelInfo? {
 }
 
 fun rootAvailable(): Boolean {
+    if (runCatching { Natives.isManager }.getOrDefault(false)) {
+        return true
+    }
     val shell = getRootShell()
-    return shell.isRoot
+    return shell.isRoot || oneShotRootDetected
 }
 
 suspend fun getCurrentKmi(): String = withContext(Dispatchers.IO) {

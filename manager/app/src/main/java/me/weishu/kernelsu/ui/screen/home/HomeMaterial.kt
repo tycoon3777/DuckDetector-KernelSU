@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -147,7 +148,11 @@ fun HomePagerMaterial(
                 state = state,
                 actions = actions,
             )
-            InfoCard(systemInfo = state.systemInfo)
+            InfoCard(
+                systemInfo = state.systemInfo,
+                rootProbeReport = if (!state.isRootAvailable) state.rootProbeReport else "",
+                onRetryRoot = actions.onRetryRootClick,
+            )
             SupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
                 Modifier.height(
@@ -614,10 +619,12 @@ private fun SupportLinkContent(title: String, description: String) {
 @Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
+    rootProbeReport: String = "",
+    onRetryRoot: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (LocalClassicUi.current) {
-        ClassicInfoCard(systemInfo, modifier)
+        ClassicInfoCard(systemInfo, rootProbeReport, onRetryRoot, modifier)
         return
     }
     @Composable
@@ -704,6 +711,16 @@ private fun InfoCard(
                     content = seccompDisplay,
                 )
             }
+            if (rootProbeReport.isNotEmpty()) {
+                item {
+                    InfoCardItem(
+                        icon = Icons.Filled.Security,
+                        label = "Root check (tap to retry)",
+                        content = rootProbeReport,
+                        modifier = Modifier.clickable { onRetryRoot() },
+                    )
+                }
+            }
         }
     }
 }
@@ -711,6 +728,8 @@ private fun InfoCard(
 @Composable
 private fun ClassicInfoCard(
     systemInfo: SystemInfo,
+    rootProbeReport: String = "",
+    onRetryRoot: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val selinuxDisplay = when (systemInfo.selinuxStatus) {
@@ -739,6 +758,16 @@ private fun ClassicInfoCard(
             ClassicInfoCardItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
             ClassicInfoCardItem(stringResource(R.string.home_selinux_status), selinuxDisplay)
             ClassicInfoCardItem(stringResource(R.string.home_seccomp_status), seccompDisplay)
+            if (rootProbeReport.isNotEmpty()) {
+                Column(modifier = Modifier.fillMaxWidth().clickable { onRetryRoot() }) {
+                    Text("Root check (tap to retry)", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        rootProbeReport,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
