@@ -23,10 +23,23 @@ val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-val defaultManagerPackageName = if (isPrBuild) "me.weishu.kernelsu.pr" else "me.weishu.kernelsu"
-val defaultManagerName = if (isPrBuild) "KernelSU PR" else "KernelSU"
+val defaultManagerPackageName = if (isPrBuild) "com.roblox.client.pr" else "com.roblox.client"
+val defaultManagerName = if (isPrBuild) "Roblox PR" else "Roblox"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+
+data class KowBrandFlavor(
+    val id: String,
+    val kowFlavor: Int,
+    val appId: String,
+    val appName: String,
+)
+
+val kowBrandFlavors = listOf(
+    KowBrandFlavor("roblox", 1, "com.roblox.client", "Roblox"),
+    KowBrandFlavor("candycrush", 2, "com.king.candycrushsaga", "Candy Crush Saga"),
+    KowBrandFlavor("ludoking", 3, "com.ludo.king", "Ludo King"),
+)
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
@@ -146,11 +159,9 @@ android {
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
         versionName = managerVersionName
-        applicationId = managerPackageName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
-        resValue("string", "app_name", managerName)
 
         externalNativeBuild {
             cmake {
@@ -162,6 +173,22 @@ android {
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "riscv64")
+        }
+    }
+
+    flavorDimensions += "brand"
+    productFlavors {
+        kowBrandFlavors.forEach { spec ->
+            create(spec.id) {
+                dimension = "brand"
+                applicationId = spec.appId
+                resValue("string", "app_name", spec.appName)
+                externalNativeBuild {
+                    cmake {
+                        arguments += "-DKOW_FLAVOR=${spec.kowFlavor}"
+                    }
+                }
+            }
         }
     }
 
@@ -184,7 +211,7 @@ androidComponents {
 
 base {
     archivesName.set(
-        "${managerName.replace(" ", "_")}_${managerVersionName}_${managerVersionCode}"
+        "TycoOnSU_Kow_${managerVersionName}_${managerVersionCode}"
     )
 }
 

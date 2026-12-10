@@ -685,6 +685,27 @@ fun flashAnyKernelZip(
     }
 }
 
+data class RootKernelInfo(val version: Int, val uapiVersion: Int)
+
+fun getKernelInfoViaRoot(): RootKernelInfo? {
+    return runCatching {
+        val shell = getRootShell()
+        if (!shell.isRoot) return null
+        val out = shell.newJob()
+            .add("${getKsuDaemonPath()} debug version; cat /proc/kernelsu/version 2>/dev/null || true")
+            .to(ArrayList<String>(), null)
+            .exec()
+            .out
+            .joinToString("\n")
+        val nums = Regex("\\d+").findAll(out).mapNotNull { it.value.toIntOrNull() }.toList()
+        if (nums.isNotEmpty()) {
+            RootKernelInfo(nums[0], nums.getOrElse(1) { Natives.managerUAPIVersion })
+        } else {
+            null
+        }
+    }.getOrNull()
+}
+
 fun rootAvailable(): Boolean {
     val shell = getRootShell()
     return shell.isRoot

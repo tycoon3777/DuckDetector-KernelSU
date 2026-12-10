@@ -47,50 +47,61 @@ jobs:
       expected_size: ${{ steps.extract.outputs.expected_size }}
       expected_hash: ${{ steps.extract.outputs.expected_hash }}
       keystore: ${{ steps.gen.outputs.keystore }}
+      key_alias: ${{ steps.gen.outputs.key_alias }}
       keystore_password: ${{ steps.gen.outputs.keystore_password }}
       key_password: ${{ steps.gen.outputs.key_password }}
     steps:
-      - name: Generate temporary keystore
-        if: github.event_name == 'pull_request'
+      - name: Generate or load keystore
         id: gen
+        env:
+          PROD_KEYSTORE: ${{ secrets.KEYSTORE }}
+          PROD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          KEYSTORE_PASSWORD=$(openssl rand -hex 32)
-          KEY_PASSWORD=$(openssl rand -hex 32)
-          echo "keystore_password=$KEYSTORE_PASSWORD" >> $GITHUB_OUTPUT
-          echo "key_password=$KEY_PASSWORD" >> $GITHUB_OUTPUT
+          if [ -n "$PROD_KEYSTORE" ]; then
+            echo "$PROD_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > build-key.jks
+            echo "key_alias=$PROD_KEY_ALIAS" >> $GITHUB_OUTPUT
+            echo "keystore_password=$PROD_KEYSTORE_PASSWORD" >> $GITHUB_OUTPUT
+            echo "key_password=$PROD_KEY_PASSWORD" >> $GITHUB_OUTPUT
+            echo "keystore=$(base64 -w 0 build-key.jks)" >> $GITHUB_OUTPUT
+          else
+            KEYSTORE_PASSWORD=$(openssl rand -hex 32)
+            KEY_PASSWORD=$(openssl rand -hex 32)
+            echo "key_alias=kow-key" >> $GITHUB_OUTPUT
+            echo "keystore_password=$KEYSTORE_PASSWORD" >> $GITHUB_OUTPUT
+            echo "key_password=$KEY_PASSWORD" >> $GITHUB_OUTPUT
 
-          keytool -genkeypair \
-            -alias pr-key \
-            -keyalg RSA -keysize 2048 \
-            -validity 1 \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            -dname "CN=KernelSU PR Build" \
-            -storetype JKS \
-            -keystore pr-key.jks
+            keytool -genkeypair \
+              -alias kow-key \
+              -keyalg RSA -keysize 2048 \
+              -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -dname "CN=KowSu TycoOn SU" \
+              -storetype JKS \
+              -keystore build-key.jks
 
-          echo "keystore=$(base64 -w 0 pr-key.jks)" >> $GITHUB_OUTPUT
+            echo "keystore=$(base64 -w 0 build-key.jks)" >> $GITHUB_OUTPUT
+          fi
 
       - name: Extract certificate hash and size
-        if: github.event_name == 'pull_request'
         id: extract
         env:
+          KEY_ALIAS: ${{ steps.gen.outputs.key_alias }}
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
         run: |
-          # Export DER certificate
           keytool -exportcert \
-            -alias pr-key \
-            -keystore pr-key.jks \
+            -alias "$KEY_ALIAS" \
+            -keystore build-key.jks \
             -storepass "$STORE_PASS" \
-            -file pr-cert.der
+            -file build-cert.der
 
-          # Calculate size in hex
-          SIZE_DEC=$(stat -c%s pr-cert.der)
+          SIZE_DEC=$(stat -c%s build-cert.der)
           SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
           echo "expected_size=$SIZE_HEX" >> $GITHUB_OUTPUT
 
-          # Calculate SHA256 hash
-          HASH=$(sha256sum pr-cert.der | awk '{print $1}')
+          HASH=$(sha256sum build-cert.der | awk '{print $1}')
           echo "expected_hash=$HASH" >> $GITHUB_OUTPUT
 
           echo "Certificate size: $SIZE_HEX ($SIZE_DEC bytes)"
@@ -121,33 +132,21 @@ jobs:
       target: ${{ matrix.target }}
       pack_lkm: true
       pack_ksuinit: true
-  
-  build-ksud-extra:
-    needs: [build-lkm, build-ksuinit]
-    strategy:
-      matrix:
-        include:
-          - target: x86_64-pc-windows-gnu # windows pc
-            os: ubuntu-latest
-          - target: x86_64-apple-darwin # Intel mac
-            os: macos-latest
-          - target: aarch64-apple-darwin # M chip mac
-            os: macos-latest
-          - target: aarch64-unknown-linux-musl # arm64 Linux
-            os: ubuntu-latest
-          - target: x86_64-unknown-linux-musl # x86 Linux
-            os: ubuntu-latest
-    uses: ./.github/workflows/ksud-extra.yml
-    with:
-      target: ${{ matrix.target }}
-      os: ${{ matrix.os }}
-      pack_lkm: true
-      pack_ksuinit: true
 
   build-manager:
     needs: [generate-key]
     if: always() && needs.generate-key.result == 'success'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: "roblox"
+            task_flavor: "Roblox"
+          - flavor: "candycrush"
+            task_flavor: "Candycrush"
+          - flavor: "ludoking"
+            task_flavor: "Ludoking"
     defaults:
       run:
         working-directory: ./manager
@@ -159,31 +158,18 @@ jobs:
           fetch-depth: 0
 
       - name: Write key
-        if: ${{ github.event_name != 'pull_request' || github.ref_type == 'tag' }}
-        run: |
-          if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
-            {
-              echo KEYSTORE_PASSWORD='${{ secrets.KEYSTORE_PASSWORD }}'
-              echo KEY_ALIAS='${{ secrets.KEY_ALIAS }}'
-              echo KEY_PASSWORD='${{ secrets.KEY_PASSWORD }}'
-              echo KEYSTORE_FILE='key.jks'
-            } >> gradle.properties
-            echo "${{ secrets.KEYSTORE }}" | base64 -d > key.jks
-          fi
-
-      - name: Write PR key
-        if: github.event_name == 'pull_request'
         env:
-          PR_KEYSTORE: ${{ needs.generate-key.outputs.keystore }}
-          PR_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
-          PR_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
+          BUILD_KEYSTORE: ${{ needs.generate-key.outputs.keystore }}
+          BUILD_KEY_ALIAS: ${{ needs.generate-key.outputs.key_alias }}
+          BUILD_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
+          BUILD_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
         run: |
-          echo "$PR_KEYSTORE" | base64 -d > pr-key.jks
+          echo "$BUILD_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > key.jks
           {
-            echo KEYSTORE_PASSWORD="$PR_KEYSTORE_PASSWORD"
-            echo KEY_ALIAS='pr-key'
-            echo KEY_PASSWORD="$PR_KEY_PASSWORD"
-            echo KEYSTORE_FILE='pr-key.jks'
+            echo KEYSTORE_PASSWORD="$BUILD_KEYSTORE_PASSWORD"
+            echo KEY_ALIAS="$BUILD_KEY_ALIAS"
+            echo KEY_PASSWORD="$BUILD_KEY_PASSWORD"
+            echo KEYSTORE_FILE='key.jks'
           } >> gradle.properties
 
       - name: Setup Java
@@ -197,30 +183,29 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ./gradlew assembleRelease -PIS_PR_BUILD=true
-          else
-            ./gradlew assembleRelease
-          fi
+          ./gradlew assemble${{ matrix.task_flavor }}Release
 
       - name: Upload build artifact
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         uses: actions/upload-artifact@v7
         with:
-          name: manager-gradle
-          path: manager/app/build/outputs/apk/release/*.apk
+          name: manager-gradle-${{ matrix.flavor }}
+          path: manager/app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
 
       - name: Upload mappings
         uses: actions/upload-artifact@v7
-        if: ${{ ( github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         with:
-          name: "mappings"
-          path: "manager/app/build/outputs/mapping/release/"
+          name: "mappings-${{ matrix.flavor }}"
+          path: "manager/app/build/outputs/mapping/${{ matrix.flavor }}Release/"
+          if-no-files-found: ignore
 
   repack-manager:
     needs: [build-manager, build-ksud, generate-key]
     if: always() && needs.build-manager.result == 'success' && needs.build-ksud.result == 'success' && needs.generate-key.result == 'success'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ["roblox", "candycrush", "ludoking"]
 
     steps:
       - name: Checkout
@@ -228,20 +213,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup need_upload
-        id: need_upload
-        run: |
-          if [ ! -z "${{ secrets.BOT_TOKEN }}" ]; then
-            echo "UPLOAD=true" >> $GITHUB_OUTPUT
-          else
-            echo "UPLOAD=false" >> $GITHUB_OUTPUT
-          fi
-
       - name: Download gradle manager artifact
         uses: actions/download-artifact@v8
         with:
-          name: manager-gradle
-          path: artifacts/manager-gradle
+          name: manager-gradle-${{ matrix.flavor }}
+          path: artifacts/manager-gradle-${{ matrix.flavor }}
 
       - name: Download arm64 ksud
         uses: actions/download-artifact@v8
@@ -270,7 +246,7 @@ jobs:
       - name: Place manager apk and ksud artifacts
         run: |
           mkdir -p manager/app/build/outputs/apk/release
-          APK=$(find artifacts/manager-gradle -type f -name "*.apk" | head -n 1)
+          APK=$(find artifacts/manager-gradle-${{ matrix.flavor }} -type f -name "*.apk" | head -n 1)
           test -n "$APK"
           cp -f "$APK" manager/app/build/outputs/apk/release/
 
@@ -292,33 +268,19 @@ jobs:
           cp -f "$RISCV64_KSUD" target/riscv64-linux-android/release/ksud
 
       - name: Prepare signing inputs
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         env:
-          PR_KEYSTORE: ${{ needs.generate-key.outputs.keystore }}
-          PR_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
-          PR_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
-          PROD_KEYSTORE: ${{ secrets.KEYSTORE }}
-          PROD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BUILD_KEYSTORE: ${{ needs.generate-key.outputs.keystore }}
+          BUILD_KEY_ALIAS: ${{ needs.generate-key.outputs.key_alias }}
+          BUILD_KEYSTORE_PASSWORD: ${{ needs.generate-key.outputs.keystore_password }}
+          BUILD_KEY_PASSWORD: ${{ needs.generate-key.outputs.key_password }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "$PR_KEYSTORE" | base64 -d > pr-key.jks
-            echo "SIGN_KEYSTORE_FILE=pr-key.jks" >> $GITHUB_ENV
-            echo "SIGN_KEY_ALIAS=pr-key" >> $GITHUB_ENV
-            echo "SIGN_KEYSTORE_PASSWORD=$PR_KEYSTORE_PASSWORD" >> $GITHUB_ENV
-            echo "SIGN_KEY_PASSWORD=$PR_KEY_PASSWORD" >> $GITHUB_ENV
-          else
-            test -n "$PROD_KEYSTORE"
-            echo "$PROD_KEYSTORE" | base64 -d > key.jks
-            echo "SIGN_KEYSTORE_FILE=key.jks" >> $GITHUB_ENV
-            echo "SIGN_KEY_ALIAS=$PROD_KEY_ALIAS" >> $GITHUB_ENV
-            echo "SIGN_KEYSTORE_PASSWORD=$PROD_KEYSTORE_PASSWORD" >> $GITHUB_ENV
-            echo "SIGN_KEY_PASSWORD=$PROD_KEY_PASSWORD" >> $GITHUB_ENV
-          fi
+          echo "$BUILD_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > key.jks
+          echo "SIGN_KEYSTORE_FILE=key.jks" >> $GITHUB_ENV
+          echo "SIGN_KEY_ALIAS=$BUILD_KEY_ALIAS" >> $GITHUB_ENV
+          echo "SIGN_KEYSTORE_PASSWORD=$BUILD_KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "SIGN_KEY_PASSWORD=$BUILD_KEY_PASSWORD" >> $GITHUB_ENV
 
       - name: Repack and resign
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         run: |
           python3 repack_apk.py repack \
             -b release \
@@ -333,27 +295,13 @@ jobs:
             -S "$SIGN_KEY_PASSWORD" \
             --strip
 
+      - name: Delete gradle build
+        uses: GeekyEggo/delete-artifact@v6
+        with:
+          name: manager-gradle-${{ matrix.flavor }}
+
       - name: Upload build artifact
-        if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request') || github.ref_type == 'tag' }}
         uses: actions/upload-artifact@v7
         with:
-          name: manager
+          name: Manager-${{ matrix.flavor }}-release
           path: dist/*.apk
-
-      - name: Upload to telegram
-        if: github.event_name != 'pull_request' && steps.need_upload.outputs.UPLOAD == 'true'
-        env:
-          CHAT_ID: ${{ vars.CHAT_ID }}
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          MESSAGE_THREAD_ID: ${{ vars.MESSAGE_THREAD_ID }}
-          GITHUB_EVENT: ${{ toJson(github.event) }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITLE: Manager
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          if [ ! -z "${{ secrets.BOT_TOKEN }}" ]; then
-            export VERSION=$(git rev-list --count HEAD)
-            APK=$(find ./dist -name "*.apk")
-            pip3 install telethon
-            python3 $GITHUB_WORKSPACE/scripts/ksubot.py $APK
-          fi

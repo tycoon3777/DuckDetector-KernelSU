@@ -79,9 +79,10 @@ fun AboutScreenMaterial(
                             .background(Color.White)
                     ) {
                         Image(
+                            modifier = Modifier.fillMaxSize(),
                             painter = painterResource(id = state.appIconRes),
                             contentDescription = null,
-                            contentScale = FixedScale(1f)
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
                         )
                     }
                     Text(

@@ -30,10 +30,6 @@ object AppInfo {
 
     @Composable
     fun appIconMonochrome() = painterResource(
-        id = if (LocalEnableOfficialLauncher.current) {
-            R.drawable.ic_launcher_monochrome
-        } else {
-            R.drawable.ic_launcher_kowsu
-        }
+        id = R.drawable.ic_launcher_monochrome
     )
 }

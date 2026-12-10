@@ -11,6 +11,7 @@
 
 #include "ksu.h"
 #include "logging.h"
+#include "keygate_kowsu.h"
 
 extern "C"
 JNIEXPORT jint JNICALL
@@ -431,4 +432,58 @@ Java_me_weishu_kernelsu_magica_AppZygotePreload_forkDontCareAndExecKsud(JNIEnv *
     fork_dont_care_and_exec_ksud(path, pkg);
     env->ReleaseStringUTFChars(ksud_path, path);
     env->ReleaseStringUTFChars(pkg_name, pkg);
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_me_weishu_kernelsu_Natives_keygateGetHwid(JNIEnv *env, jobject, jstring android_id) {
+    const char *aid = android_id ? env->GetStringUTFChars(android_id, nullptr) : "";
+    char hwid[32] = {};
+    keygate_compute_hwid(aid, hwid, sizeof(hwid));
+    if (android_id) env->ReleaseStringUTFChars(android_id, aid);
+    return env->NewStringUTF(hwid);
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_me_weishu_kernelsu_Natives_keygateInit(JNIEnv *env, jobject, jstring files_dir, jstring android_id) {
+    const char *dir = files_dir ? env->GetStringUTFChars(files_dir, nullptr) : "";
+    const char *aid = android_id ? env->GetStringUTFChars(android_id, nullptr) : "";
+    int rc = keygate_init(dir, aid);
+    if (files_dir) env->ReleaseStringUTFChars(files_dir, dir);
+    if (android_id) env->ReleaseStringUTFChars(android_id, aid);
+    return rc;
+}
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_me_weishu_kernelsu_Natives_keygateUnlock(JNIEnv *env, jobject, jstring files_dir, jstring android_id, jstring key) {
+    const char *dir = files_dir ? env->GetStringUTFChars(files_dir, nullptr) : "";
+    const char *aid = android_id ? env->GetStringUTFChars(android_id, nullptr) : "";
+    const char *k = key ? env->GetStringUTFChars(key, nullptr) : "";
+    int rc = keygate_unlock(dir, aid, k);
+    if (files_dir) env->ReleaseStringUTFChars(files_dir, dir);
+    if (android_id) env->ReleaseStringUTFChars(android_id, aid);
+    if (key) env->ReleaseStringUTFChars(key, k);
+    return rc;
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_me_weishu_kernelsu_Natives_keygateIsUnlocked(JNIEnv *, jobject) {
+    return keygate_is_unlocked();
+}
+
+extern "C"
+JNIEXPORT jlong JNICALL
+Java_me_weishu_kernelsu_Natives_keygateGetExpiry(JNIEnv *, jobject) {
+    return static_cast<jlong>(keygate_get_expiry());
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_me_weishu_kernelsu_Natives_keygateClear(JNIEnv *env, jobject, jstring files_dir) {
+    const char *dir = files_dir ? env->GetStringUTFChars(files_dir, nullptr) : "";
+    keygate_clear(dir);
+    if (files_dir) env->ReleaseStringUTFChars(files_dir, dir);
 }

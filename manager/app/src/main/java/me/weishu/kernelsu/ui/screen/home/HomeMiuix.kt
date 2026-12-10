@@ -6,6 +6,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,11 +34,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -252,7 +257,7 @@ private fun StatusCard(
 ) {
     Column {
         when {
-            state.ksuVersion != null -> {
+            state.isRootAvailable && state.ksuVersion != null -> {
                 val workingState = buildString {
                     if (state.isSafeMode) {
                         append(" [${stringResource(id = R.string.safe_mode)}]")
@@ -261,12 +266,8 @@ private fun StatusCard(
                         append(" [${stringResource(id = R.string.jailbreak_mode)}]")
                     }
                 }
-                val workingMode = when (state.lkmMode) {
-                    null -> if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) "32-BIT" else "LEGACY"
-                    true -> "LKM"
-                    else -> "GKI"
-                }
-                val workingText = "${stringResource(id = R.string.home_working)}$workingState"
+                val workingMode = "TycoOn mode"
+                val workingText = "Ty.Working$workingState"
 
                 Row(
                     modifier = Modifier
@@ -277,11 +278,7 @@ private fun StatusCard(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.defaultColors(
-                            color = when {
-                                isDynamicColor -> colorScheme.secondaryContainer
-                                isInDarkTheme() -> Color(0xFF1A3825)
-                                else -> Color(0xFFDFFAE4)
-                            }
+                            color = Color(0xFF10141C)
                         ),
                         onClick = {
                             if (!state.isLateLoadMode) {
@@ -291,7 +288,25 @@ private fun StatusCard(
                         showIndication = !state.isLateLoadMode,
                         pressFeedbackType = PressFeedbackType.Tilt
                     ) {
-                        Box {
+                        Box(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                            Image(
+                                painter = painterResource(R.drawable.home_tycoon_banner),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color.Black.copy(alpha = 0.56f),
+                                                Color.Black.copy(alpha = 0.72f),
+                                            )
+                                        )
+                                    )
+                            )
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -301,11 +316,7 @@ private fun StatusCard(
                                 Icon(
                                     modifier = Modifier.size(110.dp),
                                     imageVector = Icons.Rounded.CheckCircleOutline,
-                                    tint = if (isDynamicColor) {
-                                        colorScheme.primary.copy(alpha = 0.8f)
-                                    } else {
-                                        Color(0xFF36D167)
-                                    },
+                                    tint = Color.White.copy(alpha = 0.24f),
                                     contentDescription = null
                                 )
                             }
@@ -317,8 +328,9 @@ private fun StatusCard(
                             ) {
                                 Text(
                                     text = workingMode,
+                                    color = Color(0xFF38BDF8),
                                     fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                             Box(
@@ -330,6 +342,7 @@ private fun StatusCard(
                                 Column {
                                     Text(
                                         text = workingText,
+                                        color = Color.White,
                                         fontSize = 22.sp,
                                         fontWeight = FontWeight.SemiBold,
                                     )
@@ -340,6 +353,7 @@ private fun StatusCard(
                                                 R.string.home_working_version,
                                                 "${state.ksuVersion}-${state.kernelUAPIVersion}"
                                             ),
+                                            color = Color.White.copy(alpha = 0.85f),
                                             modifier = Modifier.weight(1f, fill = false),
                                             fontSize = 15.sp,
                                         )
@@ -347,23 +361,12 @@ private fun StatusCard(
                                             Spacer(Modifier.width(8.dp))
                                             StatusTag(
                                                 label = stringResource(R.string.home_lkm_custom),
-                                                contentColor = if (isDynamicColor) {
-                                                    colorScheme.onTertiaryContainer
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFFB8E8C5)
-                                                } else {
-                                                    Color(0xFF164A29)
-                                                },
-                                                backgroundColor = if (isDynamicColor) {
-                                                    colorScheme.tertiaryContainer
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFF315D3E)
-                                                } else {
-                                                    Color(0xFFB8E8C5)
-                                                },
+                                                contentColor = Color.White,
+                                                backgroundColor = Color(0xAA1E293B),
                                             )
                                         }
                                     }
+                                    Spacer(Modifier.height(26.dp))
                                 }
                             }
                         }

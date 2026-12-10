@@ -165,10 +165,13 @@ def run_cmd(args: List[str], fail_msg: str) -> None:
 
 
 def find_latest_apk(app_build_type: str) -> Path:
-    pattern = workspace_root() / "manager" / "app" / "build" / "outputs" / "apk" / app_build_type
+    apk_root = workspace_root() / "manager" / "app" / "build" / "outputs" / "apk"
+    pattern = apk_root / app_build_type
     apks = sorted(pattern.glob("*.apk"), key=lambda p: p.stat().st_mtime)
     if not apks:
-        raise FileNotFoundError(f"No APK found under: {pattern}")
+        apks = sorted(apk_root.rglob(f"{app_build_type}/*.apk"), key=lambda p: p.stat().st_mtime)
+    if not apks:
+        raise FileNotFoundError(f"No APK found under: {pattern} or {apk_root}/**/{app_build_type}")
     if len(apks) > 1:
         print(f"[WARN] Multiple APKs found, using latest: {apks[-1]}", file=sys.stderr)
     return apks[-1]

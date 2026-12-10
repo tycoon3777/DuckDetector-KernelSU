@@ -90,15 +90,30 @@ class HomeViewModel(
         val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val isOfficial = prefs.getBoolean("enable_official_launcher", false)
         val classicUi = prefs.getBoolean("classic_ui", false)
-        val appName = if (isOfficial) ksuApp.getString(R.string.app_name_official) else ksuApp.getString(R.string.app_name)
+        val appName = "TycoOn SU"
         val kernelVersion = getKernelVersion()
-        val isManager = Natives.isManager
-        val ksuVersion = if (isManager) Natives.version else null
-        val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
-        val managerUAPIVersion = Natives.managerUAPIVersion
-        val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
         val isRootAvailable = rootAvailable()
+        val isManager = Natives.isManager
         val managerVersion = getManagerVersion(ksuApp)
+        val rootKernelInfo = if (!isManager && isRootAvailable) {
+            me.weishu.kernelsu.ui.util.getKernelInfoViaRoot()
+        } else {
+            null
+        }
+        val ksuVersion = if (isRootAvailable) {
+            if (isManager) Natives.version else rootKernelInfo?.version ?: managerVersion.versionCode.toInt()
+        } else {
+            null
+        }
+        val kernelUAPIVersion = if (isRootAvailable) {
+            if (isManager) Natives.kernelUAPIVersion else rootKernelInfo?.uapiVersion ?: Natives.managerUAPIVersion
+        } else {
+            null
+        }
+        val managerUAPIVersion = Natives.managerUAPIVersion
+        val lkmMode = ksuVersion?.let {
+            if (isManager && kernelVersion.isGKI()) Natives.isLkmMode else true
+        }
 
         return HomeUiState(
             appName = appName,

@@ -287,9 +287,10 @@ private fun AboutContent(
                     },
             ) {
                 Image(
-                    modifier = Modifier.requiredSize(140.dp),
+                    modifier = Modifier.fillMaxSize(),
                     painter = painterResource(id = state.appIconRes),
                     contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
             }
             Text(

@@ -288,14 +288,25 @@ fun ColorPaletteScreenMaterial(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    painter = painterResource(id = if (isOfficial) R.drawable.ic_launcher_monochrome else R.drawable.ic_launcher_kowsu),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .wrapContentSize(unbounded = true)
-                                        .requiredSize(48.dp)
-                                )
+                                if (isOfficial) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_launcher_monochrome),
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .wrapContentSize(unbounded = true)
+                                            .requiredSize(48.dp)
+                                    )
+                                } else {
+                                    androidx.compose.foundation.Image(
+                                        painter = painterResource(id = R.drawable.ic_launcher_kowsu),
+                                        contentDescription = null,
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                                    )
+                                }
                                 Text(if (isOfficial) stringResource(R.string.app_name_official) else stringResource(R.string.app_name))
                             }
                         }

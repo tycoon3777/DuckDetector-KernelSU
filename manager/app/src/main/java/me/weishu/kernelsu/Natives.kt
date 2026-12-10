@@ -109,6 +109,13 @@ object Natives {
 
     external fun getSuperuserCount(): Int
 
+    external fun keygateGetHwid(androidId: String): String
+    external fun keygateInit(filesDir: String, androidId: String): Int
+    external fun keygateUnlock(filesDir: String, androidId: String, key: String): Int
+    external fun keygateIsUnlocked(): Boolean
+    external fun keygateGetExpiry(): Long
+    external fun keygateClear(filesDir: String)
+
     private const val NON_ROOT_DEFAULT_PROFILE_KEY = "$"
     private const val NOBODY_UID = 9999
 

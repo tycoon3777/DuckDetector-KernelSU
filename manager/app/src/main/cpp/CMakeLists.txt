@@ -14,9 +14,14 @@ add_library(kernelsu
         SHARED
         jni.cc
         ksu.cc
+        keygate_kowsu.cc
         )
 
 target_include_directories(kernelsu PRIVATE .)
+
+if(DEFINED KOW_FLAVOR)
+    target_compile_definitions(kernelsu PRIVATE KOW_FLAVOR=${KOW_FLAVOR})
+endif()
 
 find_library(log-lib log)
 
