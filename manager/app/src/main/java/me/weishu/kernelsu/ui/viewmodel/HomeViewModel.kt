@@ -105,7 +105,7 @@ class HomeViewModel(
         val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val isOfficial = prefs.getBoolean("enable_official_launcher", false)
         val classicUi = prefs.getBoolean("classic_ui", false)
-        val appName = "TycoOn SU"
+        val appName = "Duck detector"
         val kernelVersion = getKernelVersion()
         val isRootAvailable = if (skipRootProbe) false else rootAvailable()
         val isManager = Natives.isManager

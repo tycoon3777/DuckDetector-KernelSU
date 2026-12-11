@@ -14,7 +14,7 @@
     </style>
 
     <style name="Theme.KernelSU.Starting.Kowsu" parent="Theme.KernelSU.Starting">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_kowsu_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_kowsu</item>
     </style>
 
     <style name="Theme.KernelSU.WebUI" parent="Theme.KernelSU" />
