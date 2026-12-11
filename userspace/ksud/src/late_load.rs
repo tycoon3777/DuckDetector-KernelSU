@@ -146,8 +146,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     let started = Command::new("am")
         .args(["start", "-n", &primary])
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     if !started {
         let _ = Command::new("am")
             .args([
