@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -60,9 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +70,7 @@ import androidx.core.net.toUri
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.LoopingBannerVideo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -189,15 +187,12 @@ fun KeyGateScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(152.dp)
+                    .height(164.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .border(1.dp, CardBorder, RoundedCornerShape(24.dp)),
             ) {
-                Image(
-                    painter = painterResource(R.drawable.home_tycoon_banner),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                LoopingBannerVideo(
+                    modifier = Modifier.matchParentSize(),
                 )
                 Box(
                     modifier = Modifier
@@ -205,8 +200,8 @@ fun KeyGateScreen(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.Black.copy(alpha = 0.25f),
-                                    Color.Black.copy(alpha = 0.84f),
+                                    Color.Black.copy(alpha = 0.28f),
+                                    Color.Black.copy(alpha = 0.85f),
                                 )
                             )
                         )
@@ -246,23 +241,23 @@ fun KeyGateScreen(
                     val currentAppName = stringResource(R.string.app_name)
                     Column {
                         Text(
-                            text = "KowSu/Ty KeyGate",
+                            text = currentAppName,
                             color = TextPrimary,
                             fontSize = 24.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = "TycoOn SU • Single-Device Root Activation",
-                            color = Color.White.copy(alpha = 0.78f),
+                            text = "Package: ${BuildConfig.APPLICATION_ID}",
+                            color = AccentCyan,
                             fontSize = 12.sp,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "App: $currentAppName • ${BuildConfig.APPLICATION_ID}",
-                            color = AccentCyan.copy(alpha = 0.92f),
-                            fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "KeyGate • Single-Device Root Activation",
+                            color = Color.White.copy(alpha = 0.78f),
+                            fontSize = 11.sp,
                         )
                     }
                 }

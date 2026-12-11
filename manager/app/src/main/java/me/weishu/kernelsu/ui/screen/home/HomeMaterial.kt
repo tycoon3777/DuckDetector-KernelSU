@@ -64,10 +64,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -75,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.LoopingBannerVideo
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
@@ -283,11 +282,8 @@ private fun StatusCard(
         ) {
             Box(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 if (ksuActive) {
-                    Image(
-                        painter = painterResource(R.drawable.home_tycoon_banner),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                    LoopingBannerVideo(
+                        modifier = Modifier.matchParentSize(),
                     )
                     Box(
                         modifier = Modifier
@@ -440,11 +436,8 @@ private fun ClassicStatusCard(
         ) {
             Box(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 if (ksuActive) {
-                    Image(
-                        painter = painterResource(R.drawable.home_tycoon_banner),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                    LoopingBannerVideo(
+                        modifier = Modifier.matchParentSize(),
                     )
                     Box(
                         modifier = Modifier

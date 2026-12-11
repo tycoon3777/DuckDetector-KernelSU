@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>Duck detector • KeyGate Portal</title>
+<title>Duck detector &bull; Multi-App KeyGate Portal</title>
 <style>
 :root{--bg:#060911;--card:rgba(15,22,36,.94);--bd:rgba(148,163,184,.18);--bd2:rgba(56,189,248,.48);--tx:#f8fafc;--mu:#94a3b8;--ac:#38bdf8;--ac2:#818cf8;--ok:#22c55e;--er:#f43f5e;--wn:#f59e0b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(56,189,248,.16),transparent 42%),radial-gradient(circle at 88% 20%,rgba(245,158,11,.14),transparent 45%),var(--bg);color:var(--tx);font-family:var(--sans);line-height:1.45}
-.wrap{max-width:960px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:14px}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:14px}
 .hdr{padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(17,24,39,.88));border:1px solid var(--bd2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .hdr h1{margin:0;font-size:1.34rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#fbbf24,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .hdr p{margin:3px 0 0;color:var(--mu);font-size:.82rem}
@@ -32,10 +32,16 @@ input:focus,textarea:focus{border-color:var(--ac)}
 .btn-g{background:linear-gradient(135deg,#059669,#0284c7);color:#fff;width:100%;margin-top:12px}
 .btn-s{background:rgba(30,41,59,.9);border-color:var(--bd);color:var(--tx)}
 .btn-d{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.4);color:#fda4af}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px}
+.app-btn{text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--bd);background:#090e19;color:var(--tx);cursor:pointer;touch-action:manipulation;display:grid;gap:2px}
+.app-btn .nm{font-size:.81rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.app-btn .pk{font-size:.68rem;color:var(--mu);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-btn.act{border-color:var(--ac);background:rgba(56,189,248,.14);box-shadow:0 0 0 1px rgba(56,189,248,.35)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
 .val-chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:36px;padding:6px 11px;border-radius:10px;border:1px solid var(--bd);background:#090e19;color:var(--mu);font-size:.77rem;font-weight:700;cursor:pointer;touch-action:manipulation}
 .chip.act{border-color:var(--ac);background:rgba(56,189,248,.16);color:#e0f2fe}
-.meta{margin-top:6px;padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.75rem;color:var(--mu);display:grid;gap:3px}
+.meta{margin-top:10px;padding:10px 12px;border-radius:12px;background:#080c15;border:1px solid var(--bd);font-size:.75rem;color:var(--mu);display:grid;gap:3px}
 .meta code{color:#7dd3fc;font-family:var(--mono);word-break:break-all}
 .out{margin-top:10px;padding:12px;border-radius:12px;background:#05080f;border:1px solid var(--bd2);font-family:var(--mono);font-size:.77rem;color:#a5f3fc;word-break:break-all;min-height:56px;white-space:pre-wrap}
 .msg{margin-top:8px;padding:9px 11px;border-radius:11px;font-size:.8rem;display:none}
@@ -52,8 +58,8 @@ input:focus,textarea:focus{border-color:var(--ac)}
 <div class="wrap">
   <div class="hdr">
     <div>
-      <h1>Duck detector KeyGate</h1>
-      <p>Ed25519 Hardware-Bound License Portal &bull; <code>com.eltavine.duckdetector</code></p>
+      <h1>Duck detector &amp; Suite KeyGate</h1>
+      <p>Unified Offline Ed25519 License Portal &bull; 8 Branded Manager Apps (<code>KOWSUTY1</code>)</p>
     </div>
     <span id="statusPill" class="pill wn">Vault: Locked</span>
   </div>
@@ -63,7 +69,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
       <span>1. Master Admin Vault</span>
       <button id="toggleSec" class="btn btn-s" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Show</button>
     </h2>
-    <p class="desc">Enter your 64-hex Master Admin Secret to unlock offline Ed25519 key generation for <strong>Duck detector</strong>.</p>
+    <p class="desc">Enter your 64-hex Master Admin Secret to unlock key generation for all 8 apps. Each app has its own isolated Ed25519 keypair.</p>
     <div class="row">
       <input id="secIn" class="mono" type="password" placeholder="64-hex Master Admin Secret" autocomplete="off" style="flex:1 1 220px" />
       <button id="pasteSecBtn" class="btn btn-s" type="button">Paste</button>
@@ -75,11 +81,13 @@ input:focus,textarea:focus{border-color:var(--ac)}
 
   <div class="grid2">
     <div class="card">
-      <h2>2. Issue License Key</h2>
-      <p class="desc">Paste the device Hardware ID shown in Duck detector and choose validity.</p>
+      <h2>2. Issue App License Key</h2>
+      <p class="desc">Select a target manager app, paste the user's Hardware ID, and generate a signed key.</p>
+      <label>Target App (8 Managers)</label>
+      <div id="appGrid" class="app-grid"></div>
       <div class="meta">
-        <div>App: <strong style="color:#fff">Duck detector</strong> &bull; Protocol: <code>KOWSUTY1</code></div>
-        <div>Package: <code>com.eltavine.duckdetector</code></div>
+        <div>Selected: <strong id="metaName" style="color:#fff">-</strong> &bull; Protocol: <code>KOWSUTY1</code></div>
+        <div>Package: <code id="metaPkg">-</code></div>
         <div>Public Key: <code id="metaPub">-</code></div>
       </div>
 
@@ -112,7 +120,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
 
     <div class="card">
       <h2>3. Key Inspector &amp; Verifier</h2>
-      <p class="desc">Verify and decode any <code>KOWSUTY1.</code> license key for <code>com.eltavine.duckdetector</code> offline.</p>
+      <p class="desc">Verify and decode any <code>KOWSUTY1.</code> license key across all 8 apps offline.</p>
       <label for="verIn">License Key</label>
       <textarea id="verIn" class="mono" rows="4" placeholder="Paste KOWSUTY1.<payload>.<signature>"></textarea>
       <div class="row" style="margin-top:8px">
@@ -128,14 +136,21 @@ input:focus,textarea:focus{border-color:var(--ac)}
     <h2><span>Recent Issued Keys</span><button id="clrHistBtn" class="btn btn-d" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Clear</button></h2>
     <div id="histList" class="hist"></div>
   </div>
-  <div class="ft">Duck detector KeyGate &bull; com.eltavine.duckdetector &bull; Offline Ed25519</div>
+  <div class="ft">Duck detector &amp; Multi-App KeyGate &bull; 8 Apps &bull; Offline Ed25519</div>
 </div>
 
 <script>
 (function(){
-const APP_ID="com.eltavine.duckdetector";
-const APP_NAME="Duck detector";
-const APP_PUB="22150679126f66b4e06bb3c6aff218c6a4e49d2f8ea85930bf79e370749388e4";
+const APPS=[
+  {id:"com.eltavine.duckdetector",name:"Duck detector",c:"#f8fafc",pub:"22150679126f66b4e06bb3c6aff218c6a4e49d2f8ea85930bf79e370749388e4"},
+  {id:"ai.x.grok.bot",name:"Grok Bot",c:"#e2e8f0",pub:"3cd120c55247cfbd49842b772981c955b1ce1c881c44e9fe3857eb33d607655c"},
+  {id:"com.anthropic.claude",name:"Claude",c:"#d97757",pub:"17e4c54610e7107352cfcac31ea8bc2272ef4b2c0256fd61b5dfbafc2d1ecb96"},
+  {id:"com.ubercab",name:"Uber",c:"#94a3b8",pub:"2e100ac1ea83c1fc68a7e452cc6cbf5cd703fe70a305219fc6f6baddc44f8568"},
+  {id:"com.instagram.barcelona",name:"Threads",c:"#f8fafc",pub:"ad620e0f8e545ce9e652bce596dfe18bf0f2c9618223781819f7984e973b6270"},
+  {id:"com.imangi.templerun",name:"Temple Run",c:"#f59e0b",pub:"4b8e860da9e440d636d8e5d7e320626e726dc73987c68f205223459f16df38ea"},
+  {id:"com.king.candycrushsodasaga",name:"Candy Crush Soda",c:"#a855f7",pub:"61e1bb4b0d3e3bf05477eb64c272da8d2a2471895d994dc375c0087e8346ef18"},
+  {id:"com.kiloo.subwaysurf",name:"Subway Surfers",c:"#38bdf8",pub:"b7e4865d220d9aaccb230c38d8b72fc5f2bf9b08b39cf92419eca2349453919a"}
+];
 
 const K=[0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n];
 const M64=(1n<<64n)-1n;
@@ -196,14 +211,28 @@ const unhex=s=>{const c=s.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(c))retu
 const b64u=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
 const unb64u=s=>{const b=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
 const te=s=>new TextEncoder().encode(s);
-const deriveSeed=m=>sha512(te("KOWSUTY_MASTER_V1:"+APP_ID+":"+m)).slice(0,32);
+const deriveSeed=(m,id)=>sha512(te("KOWSUTY_MASTER_V1:"+id+":"+m)).slice(0,32);
 
 const $=id=>document.getElementById(id);
 const MS_KEY="duckdetector_master_secret_v1",HS_KEY="duckdetector_history_v1";
-let unlockedSecret=null,selDays="30",lastKey="";
+let unlockedSecret=null,selApp=APPS[0],selDays="30",lastKey="";
 const msg=(el,t,tx)=>{el.className="msg show "+t;el.textContent=tx;};
 
-$("metaPub").textContent=APP_PUB;
+function renderApps(){
+  const grid=$("appGrid");grid.innerHTML="";
+  APPS.forEach(a=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="app-btn"+(a.id===selApp.id?" act":"");
+    b.innerHTML=`<span class="nm"><span class="dot" style="background:${a.c}"></span>${a.name}</span><span class="pk">${a.id}</span>`;
+    b.onclick=()=>{selApp=a;renderApps();};
+    grid.appendChild(b);
+  });
+  $("metaName").textContent=selApp.name;
+  $("metaPkg").textContent=selApp.id;
+  $("metaPub").textContent=selApp.pub;
+  $("genBtn").textContent=`Generate Key for ${selApp.name}`;
+}
 
 function unlockVault(raw,silent){
   const c=(raw||"").trim().toLowerCase();
@@ -214,17 +243,20 @@ function unlockVault(raw,silent){
     if(!silent)msg($("vaultMsg"),"er","Master Admin Secret must be 64 hex chars.");
     return;
   }
-  const derived=hex(edPub(deriveSeed(c)));
-  if(derived!==APP_PUB){
+  let bad=0;
+  for(const a of APPS){
+    if(hex(edPub(deriveSeed(c,a.id)))!==a.pub)bad++;
+  }
+  if(bad){
     unlockedSecret=null;
     pill.className="pill er";pill.textContent="Vault: Wrong Secret";
-    if(!silent)msg($("vaultMsg"),"er","Master Admin Secret does not match Duck detector public key.");
+    if(!silent)msg($("vaultMsg"),"er",`Secret mismatch (${bad}/${APPS.length} apps).`);
     return;
   }
   unlockedSecret=c;
   try{localStorage.setItem(MS_KEY,c);}catch{}
-  pill.className="pill ok";pill.textContent="Vault: Unlocked";
-  if(!silent)msg($("vaultMsg"),"ok","Duck detector Vault unlocked!");
+  pill.className="pill ok";pill.textContent="Vault: Ready (8 Apps)";
+  if(!silent)msg($("vaultMsg"),"ok","Vault unlocked for all 8 apps!");
 }
 
 function lockVault(){
@@ -240,7 +272,7 @@ function renderHist(){
   if(!items.length){hl.innerHTML=`<div style="color:var(--mu);font-size:.8rem">No keys issued yet.</div>`;return;}
   items.forEach(it=>{
     const d=document.createElement("div");d.className="h-it";
-    d.innerHTML=`<div class="row" style="justify-content:space-between"><strong>${APP_NAME} <span style="color:var(--mu)">(${APP_ID})</span></strong><span style="color:var(--mu)">${it.when}</span></div><div>HWID: <code>${it.hwid}</code> &bull; Expiry: <strong>${it.expLabel}</strong></div><div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7dd3fc">${it.key}</code><button type="button" class="btn btn-s" style="min-height:30px;padding:4px 10px;font-size:.74rem">Copy</button></div>`;
+    d.innerHTML=`<div class="row" style="justify-content:space-between"><strong>${it.appName||"App"} <span style="color:var(--mu)">(${it.appId||""})</span></strong><span style="color:var(--mu)">${it.when}</span></div><div>HWID: <code>${it.hwid}</code> &bull; Expiry: <strong>${it.expLabel}</strong></div><div class="row"><code style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7dd3fc">${it.key}</code><button type="button" class="btn btn-s" style="min-height:30px;padding:4px 10px;font-size:.74rem">Copy</button></div>`;
     d.querySelector("button").onclick=()=>navigator.clipboard?.writeText(it.key);
     hl.appendChild(d);
   });
@@ -280,14 +312,14 @@ $("genBtn").onclick=()=>{
   const now=Math.floor(Date.now()/1000),exp=days===0?0:now+days*86400;
   const r=new Uint8Array(6);crypto.getRandomValues(r);
   const nonce=hex(r).toUpperCase();
-  const pl=te(`v1|${APP_ID}|${hwid}|${exp}|${nonce}`);
-  const tok=`KOWSUTY1.${b64u(pl)}.${b64u(edSign(pl,deriveSeed(unlockedSecret)))}`;
+  const pl=te(`v1|${selApp.id}|${hwid}|${exp}|${nonce}`);
+  const tok=`KOWSUTY1.${b64u(pl)}.${b64u(edSign(pl,deriveSeed(unlockedSecret,selApp.id)))}`;
   lastKey=tok;$("genOut").textContent=tok;
   const expLabel=exp===0?"Lifetime":new Date(exp*1000).toLocaleDateString();
-  msg($("genMsg"),"ok",`Signed key generated for ${APP_NAME} (${APP_ID}).`);
+  msg($("genMsg"),"ok",`Signed key generated for ${selApp.name} (${selApp.id}).`);
   try{
     const hist=JSON.parse(localStorage.getItem(HS_KEY)||"[]");
-    hist.unshift({hwid,expLabel,key:tok,when:new Date().toLocaleString()});
+    hist.unshift({appName:selApp.name,appId:selApp.id,hwid,expLabel,key:tok,when:new Date().toLocaleString()});
     localStorage.setItem(HS_KEY,JSON.stringify(hist.slice(0,30)));renderHist();
   }catch{}
 };
@@ -304,19 +336,20 @@ $("verBtn").onclick=()=>{
     const pl=unb64u(pts[1]),sig=unb64u(pts[2]),seg=new TextDecoder().decode(pl).split("|");
     if(seg.length!==5||seg[0]!=="v1"){msg($("verMsg"),"er","Invalid KOWSUTY1 payload.");return;}
     const[,pkg,hwid,expS,nonce]=seg;
-    if(pkg!==APP_ID){msg($("verMsg"),"er","Package mismatch: "+pkg);return;}
-    const ok=edVer(pl,sig,unhex(APP_PUB)),exp=Number(expS),expired=exp>0&&Math.floor(Date.now()/1000)>exp;
-    $("verOut").textContent=`App Name  : ${APP_NAME}\nPackage   : ${pkg}\nHWID      : ${hwid}\nExpiry    : ${exp===0?"Lifetime":new Date(exp*1000).toISOString()}${expired?" [EXPIRED]":""}\nNonce     : ${nonce}\nSignature : ${ok?"VALID Ed25519":"INVALID"}`;
+    const app=APPS.find(a=>a.id===pkg);
+    if(!app){msg($("verMsg"),"er","Unknown package: "+pkg);return;}
+    const ok=edVer(pl,sig,unhex(app.pub)),exp=Number(expS),expired=exp>0&&Math.floor(Date.now()/1000)>exp;
+    $("verOut").textContent=`App Name  : ${app.name}\nPackage   : ${app.id}\nHWID      : ${hwid}\nExpiry    : ${exp===0?"Lifetime":new Date(exp*1000).toISOString()}${expired?" [EXPIRED]":""}\nNonce     : ${nonce}\nSignature : ${ok?"VALID Ed25519":"INVALID"}`;
     if(!ok)msg($("verMsg"),"er","Invalid signature!");
     else if(expired)msg($("verMsg"),"wn","Signature authentic, license expired.");
-    else msg($("verMsg"),"ok",`Verified exclusively for ${APP_NAME}.`);
+    else msg($("verMsg"),"ok",`Verified exclusively for ${app.name} (${app.id}).`);
   }catch(e){msg($("verMsg"),"er","Decode error: "+e.message);}
 };
 
 $("clrHistBtn").onclick=()=>{try{localStorage.removeItem(HS_KEY);}catch{}renderHist();};
 
 try{
-  renderHist();
+  renderApps();renderHist();
   let sv=null;try{sv=localStorage.getItem(MS_KEY);}catch{}
   if(sv){$("secIn").value=sv;unlockVault(sv,true);}
 }catch(e){

@@ -144,6 +144,20 @@ jobs:
         include:
           - flavor: "duckdetector"
             task_flavor: "Duckdetector"
+          - flavor: "grokbot"
+            task_flavor: "Grokbot"
+          - flavor: "claude"
+            task_flavor: "Claude"
+          - flavor: "uber"
+            task_flavor: "Uber"
+          - flavor: "threads"
+            task_flavor: "Threads"
+          - flavor: "templerun"
+            task_flavor: "Templerun"
+          - flavor: "candycrushsoda"
+            task_flavor: "Candycrushsoda"
+          - flavor: "subwaysurfers"
+            task_flavor: "Subwaysurfers"
     defaults:
       run:
         working-directory: ./manager
@@ -202,7 +216,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: ["duckdetector"]
+        flavor: ["duckdetector", "grokbot", "claude", "uber", "threads", "templerun", "candycrushsoda", "subwaysurfers"]
 
     steps:
       - name: Checkout

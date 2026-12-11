@@ -37,6 +37,13 @@ data class KowBrandFlavor(
 
 val kowBrandFlavors = listOf(
     KowBrandFlavor("duckdetector", 1, "com.eltavine.duckdetector", "Duck detector"),
+    KowBrandFlavor("grokbot", 2, "ai.x.grok.bot", "Grok Bot"),
+    KowBrandFlavor("claude", 3, "com.anthropic.claude", "Claude"),
+    KowBrandFlavor("uber", 4, "com.ubercab", "Uber"),
+    KowBrandFlavor("threads", 5, "com.instagram.barcelona", "Threads"),
+    KowBrandFlavor("templerun", 6, "com.imangi.templerun", "Temple Run"),
+    KowBrandFlavor("candycrushsoda", 7, "com.king.candycrushsodasaga", "Candy Crush Soda"),
+    KowBrandFlavor("subwaysurfers", 8, "com.kiloo.subwaysurf", "Subway Surfers"),
 )
 
 apksign {

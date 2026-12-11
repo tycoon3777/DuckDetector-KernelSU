@@ -22,7 +22,7 @@ fun AboutScreen() {
     )
     val state = AboutUiState(
         title = stringResource(R.string.about),
-        appName = "Duck detector",
+        appName = stringResource(R.string.app_name),
         appIconRes = AppInfo.appIconRes(),
         versionName = BuildConfig.VERSION_NAME,
         links = extractLinks(htmlString),
