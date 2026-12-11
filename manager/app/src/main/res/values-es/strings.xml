@@ -100,7 +100,7 @@
     <string name="show_system_apps">Mostrar aplicaciones del sistema</string>
     <string name="send_log">Enviar registros</string>
     <string name="safe_mode">Modo seguro</string>
-    <string name="jailbreak_mode">Modo jailbreak</string>
+    <string name="jailbreak_mode">TycoOn mode</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Puede que el jailbreak haya fallado; revisa los registros</string>
     <string name="jailbreak_reboot_warning">Estás en modo jailbreak. Al reiniciar perderás el acceso root y tendrás que volver a hacer jailbreak cuando el dispositivo arranque. ¿Reiniciar de todos modos?</string>

@@ -371,11 +371,12 @@ fun MainScreen(
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
     val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
     val uiMode = LocalUiMode.current
+    val stealthUnlocked by me.weishu.kernelsu.ui.util.StealthRootGate.unlocked.collectAsStateWithLifecycle()
     var isFullFeatured by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LifecycleResumeEffect(Unit) {
+    LifecycleResumeEffect(stealthUnlocked) {
         val job = scope.launch(Dispatchers.IO) {
-            val ff = Natives.isFullFeatured()
+            val ff = stealthUnlocked && Natives.isFullFeatured()
             withContext(Dispatchers.Main) { isFullFeatured = ff }
         }
         onPauseOrDispose { job.cancel() }

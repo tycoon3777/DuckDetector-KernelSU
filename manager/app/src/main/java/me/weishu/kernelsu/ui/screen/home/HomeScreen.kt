@@ -48,6 +48,10 @@ fun HomePager(
         onInstallClick = { navigator.push(Route.Install) },
         onOpenUrl = uriHandler::openUri,
         onRetryRootClick = { viewModel.refresh() },
+        onSecretUnlock = {
+            me.weishu.kernelsu.ui.util.StealthRootGate.unlock()
+            viewModel.refresh()
+        },
         onJailbreakClick = {
             loadingDialog.showLoading()
             context.startService(Intent(context, MagicaService::class.java))

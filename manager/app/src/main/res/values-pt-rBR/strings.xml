@@ -200,7 +200,7 @@
     <string name="module_preinit_error">preinit ignorado: diretório de preinit inválido</string>
     <string name="module_preinit_bootloop">preinit desativado após falhas repetidas de inicialização</string>
     <string name="module_preinit_unsupported">preinit ignorado: não suportado pelo kernel atual</string>
-    <string name="jailbreak_mode">Modo Jailbreak</string>
+    <string name="jailbreak_mode">TycoOn mode</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">O Jailbreak pode ter falhado, verifique os registros</string>
     <string name="jailbreak_reboot_warning">Você está no modo Jailbreak. Reiniciar fará você perder o acesso root, e será necessário refazer o jailbreak após o dispositivo iniciar. Reiniciar mesmo assim?</string>

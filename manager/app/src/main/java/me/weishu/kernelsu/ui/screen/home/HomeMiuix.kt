@@ -1,18 +1,17 @@
 package me.weishu.kernelsu.ui.screen.home
 
 import android.os.Build
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -32,6 +31,11 @@ import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
@@ -39,6 +43,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
@@ -111,6 +118,7 @@ fun HomePagerMiuix(
                 appName = state.appName,
                 scrollBehavior = scrollBehavior,
                 backdrop = backdrop,
+                onSecretUnlock = actions.onSecretUnlock,
             )
         },
         popupHost = { },
@@ -236,20 +244,47 @@ private fun TopBar(
     appName: String,
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
+    onSecretUnlock: () -> Unit = {},
 ) {
-    GlassTopAppBar(
-        expandable = !shouldShowSplitPane(),
-        titleAlpha = LocalRailTitleAlpha.current,
-        contentModifier = Modifier.miuixPageTopBarInsets(),
-        defaultWindowInsetsPadding = false,
-        backdrop = backdrop,
-        progressiveBlur = true,
-        title = appName,
-        actions = {
-            RebootListPopupMiuix()
-        },
-        scrollBehavior = scrollBehavior
-    )
+    var tapCount by remember { mutableIntStateOf(0) }
+    var lastTapMs by remember { mutableLongStateOf(0L) }
+
+    Box(
+        modifier = Modifier.pointerInput(onSecretUnlock) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val changes = event.changes
+                    if (changes.size == 1 && changes[0].changedToUp()) {
+                        val pos = changes[0].position
+                        if (pos.x < size.width * 0.78f) {
+                            val now = SystemClock.elapsedRealtime()
+                            tapCount = if (now - lastTapMs <= 2000L) tapCount + 1 else 1
+                            lastTapMs = now
+                            if (tapCount >= 5) {
+                                tapCount = 0
+                                onSecretUnlock()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ) {
+        GlassTopAppBar(
+            expandable = !shouldShowSplitPane(),
+            titleAlpha = LocalRailTitleAlpha.current,
+            contentModifier = Modifier.miuixPageTopBarInsets(),
+            defaultWindowInsetsPadding = false,
+            backdrop = backdrop,
+            progressiveBlur = true,
+            title = appName,
+            actions = {
+                RebootListPopupMiuix()
+            },
+            scrollBehavior = scrollBehavior
+        )
+    }
 }
 
 @Composable
@@ -272,9 +307,7 @@ private fun StatusCard(
                 val workingText = "Ty.Working$workingState"
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Card(
@@ -290,9 +323,13 @@ private fun StatusCard(
                         showIndication = !state.isLateLoadMode,
                         pressFeedbackType = PressFeedbackType.Tilt
                     ) {
-                        Box(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(204.dp)
+                        ) {
                             LoopingBannerVideo(
-                                modifier = Modifier.matchParentSize(),
+                                modifier = Modifier.fillMaxSize(),
                             )
                             Box(
                                 modifier = Modifier
@@ -300,8 +337,8 @@ private fun StatusCard(
                                     .background(
                                         Brush.verticalGradient(
                                             listOf(
-                                                Color.Black.copy(alpha = 0.56f),
-                                                Color.Black.copy(alpha = 0.72f),
+                                                Color.Black.copy(alpha = 0.22f),
+                                                Color.Black.copy(alpha = 0.82f),
                                             )
                                         )
                                     )
@@ -319,25 +356,18 @@ private fun StatusCard(
                                     contentDescription = null
                                 )
                             }
-                            Box(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(16.dp, 10.dp),
-                                contentAlignment = Alignment.BottomStart,
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
                                     text = workingMode,
                                     color = Color(0xFF38BDF8),
-                                    fontSize = 16.sp,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp, 14.dp),
-                                contentAlignment = Alignment.TopStart,
-                            ) {
                                 Column {
                                     Text(
                                         text = workingText,
@@ -345,7 +375,7 @@ private fun StatusCard(
                                         fontSize = 22.sp,
                                         fontWeight = FontWeight.SemiBold,
                                     )
-                                    Spacer(Modifier.height(1.dp))
+                                    Spacer(Modifier.height(2.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = stringResource(
@@ -354,7 +384,7 @@ private fun StatusCard(
                                             ),
                                             color = Color.White.copy(alpha = 0.85f),
                                             modifier = Modifier.weight(1f, fill = false),
-                                            fontSize = 15.sp,
+                                            fontSize = 14.sp,
                                         )
                                         if (state.showCustomLkmBadge) {
                                             Spacer(Modifier.width(8.dp))
@@ -365,7 +395,6 @@ private fun StatusCard(
                                             )
                                         }
                                     }
-                                    Spacer(Modifier.height(26.dp))
                                 }
                             }
                         }
@@ -373,16 +402,16 @@ private fun StatusCard(
                 }
             }
 
-            state.kernelVersion.isGKI() -> {
+            !state.stealthUnlocked || state.kernelVersion.isGKI() -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Card(
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            if (!state.isLateLoadMode) {
+                            if (state.stealthUnlocked && !state.isLateLoadMode) {
                                 actions.onInstallClick()
                             }
                         },
-                        showIndication = !state.isLateLoadMode,
+                        showIndication = state.stealthUnlocked && !state.isLateLoadMode,
                         pressFeedbackType = PressFeedbackType.Tilt
                     ) {
                         BasicComponent(
@@ -397,7 +426,7 @@ private fun StatusCard(
                                 )
                             },
                             endActions = {
-                                if (state.isSELinuxPermissive) {
+                                if (state.stealthUnlocked && state.isSELinuxPermissive) {
                                     TextButton(
                                         text = stringResource(R.string.home_jailbreak),
                                         onClick = actions.onJailbreakClick,

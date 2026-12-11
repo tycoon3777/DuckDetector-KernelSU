@@ -210,7 +210,7 @@
     <string name="color_sakura">Sakura</string>
     <string name="color_amber">Ambre</string>
     <string name="reboot_soft">Redémarrage logiciel</string>
-    <string name="jailbreak_mode">Mode Jailbreak</string>
+    <string name="jailbreak_mode">TycoOn mode</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Le jailbreak a peut-être échoué, consultez les journaux</string>
     <string name="settings_enable_predictive_back">Geste de retour prédictif</string>

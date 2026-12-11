@@ -145,6 +145,7 @@ object Natives {
     fun isPreviewMode(): Boolean = !isManager && rootAvailable()
 
     fun isFullFeatured(): Boolean {
+        if (!me.weishu.kernelsu.ui.util.StealthRootGate.isUnlocked) return false
         return (isManager && kernelUAPIVersion == managerUAPIVersion && rootAvailable()) || isPreviewMode()
     }
 

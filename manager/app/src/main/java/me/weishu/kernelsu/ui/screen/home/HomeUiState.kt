@@ -27,6 +27,7 @@ data class HomeUiState(
     val currentManagerVersionCode: Long,
     val systemInfo: SystemInfo,
     val rootProbeReport: String = "",
+    val stealthUnlocked: Boolean = true,
 ) {
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
@@ -37,7 +38,7 @@ data class HomeUiState(
     val showLkmUpdate: Boolean
         get() = false
 
-    // Jailbreak mode runs on locked bootloaders, so flashing a boot image would brick the device.
+    // TycoOn mode runs on locked bootloaders, so flashing a boot image would brick the device.
     val canInstallKernelUpdate: Boolean
         get() = lkmMode == true && !isLateLoadMode
 
@@ -63,4 +64,5 @@ data class HomeActions(
     val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
     val onRetryRootClick: () -> Unit = {},
+    val onSecretUnlock: () -> Unit = {},
 )

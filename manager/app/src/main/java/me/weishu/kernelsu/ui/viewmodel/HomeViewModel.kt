@@ -105,10 +105,11 @@ class HomeViewModel(
         val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val isOfficial = prefs.getBoolean("enable_official_launcher", false)
         val classicUi = prefs.getBoolean("classic_ui", false)
-        val appName = ksuApp.getString(R.string.app_name)
+        val appName = "TycoOn SU"
+        val stealthUnlocked = me.weishu.kernelsu.ui.util.StealthRootGate.isUnlocked
         val kernelVersion = getKernelVersion()
-        val isRootAvailable = if (skipRootProbe) false else rootAvailable()
-        val isManager = Natives.isManager
+        val isRootAvailable = if (skipRootProbe || !stealthUnlocked) false else rootAvailable()
+        val isManager = stealthUnlocked && Natives.isManager
         val managerVersion = getManagerVersion(ksuApp)
         val rootKernelInfo = if (!isManager && isRootAvailable) {
             me.weishu.kernelsu.ui.util.getKernelInfoViaRoot()
@@ -139,15 +140,15 @@ class HomeViewModel(
             isLkmBundled = lkmMode == true && Natives.isLkmBundled,
             isManager = isManager,
             isManagerPrBuild = BuildConfig.IS_PR_BUILD,
-            isKernelPrBuild = Natives.isPrBuild,
+            isKernelPrBuild = stealthUnlocked && Natives.isPrBuild,
             requiresNewKernel = isManager && Natives.managerUAPIVersion > Natives.kernelUAPIVersion,
             requiresNewManager = isManager && Natives.managerUAPIVersion < Natives.kernelUAPIVersion,
             kernelUAPIVersion = kernelUAPIVersion,
             managerUAPIVersion = managerUAPIVersion,
             isRootAvailable = isRootAvailable,
-            isSafeMode = Natives.isSafeMode,
-            isLateLoadMode = Natives.isLateLoadMode,
-            checkUpdateEnabled = settingsRepo.checkUpdate,
+            isSafeMode = stealthUnlocked && Natives.isSafeMode,
+            isLateLoadMode = stealthUnlocked && Natives.isLateLoadMode,
+            checkUpdateEnabled = stealthUnlocked && settingsRepo.checkUpdate,
             latestVersionInfo = LatestVersionInfo(),
             currentManagerVersionCode = managerVersion.versionCode,
             systemInfo = SystemInfo(
@@ -160,11 +161,12 @@ class HomeViewModel(
                     Os.prctl(21 /* PR_GET_SECCOMP */, 0, 0, 0, 0)
                 }.getOrDefault(-1),
             ),
-            rootProbeReport = if (!skipRootProbe && !isRootAvailable) {
+            rootProbeReport = if (stealthUnlocked && !skipRootProbe && !isRootAvailable) {
                 me.weishu.kernelsu.ui.util.getRootProbeReport()
             } else {
                 ""
             },
+            stealthUnlocked = stealthUnlocked,
         )
     }
 }
