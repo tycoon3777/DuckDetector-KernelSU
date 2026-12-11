@@ -142,13 +142,21 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     let _ = Command::new("am")
         .args(["force-stop", package_name])
         .status();
-    let _ = Command::new("am")
-        .args([
-            "start",
-            "-n",
-            &format!("{package_name}/me.weishu.kernelsu.ui.MainActivity"),
-        ])
-        .status();
+    let primary = format!("{package_name}/me.weishu.kernelsu.MainActivityKowsu");
+    let started = Command::new("am")
+        .args(["start", "-n", &primary])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if !started {
+        let _ = Command::new("am")
+            .args([
+                "start",
+                "-n",
+                &format!("{package_name}/me.weishu.kernelsu.ui.MainActivity"),
+            ])
+            .status();
+    }
 
     Ok(())
 }

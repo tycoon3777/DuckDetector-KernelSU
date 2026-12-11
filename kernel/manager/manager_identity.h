@@ -8,6 +8,12 @@
 #define KSU_PER_USER_RANGE 100000
 
 #ifdef CONFIG_KSU_DISABLE_MANAGER
+static inline bool ksu_is_sig_manager_appid(uid_t appid)
+{
+    (void)appid;
+    return false;
+}
+
 static inline bool ksu_is_manager_appid_valid()
 {
     return true;
@@ -39,6 +45,8 @@ static inline void ksu_invalidate_manager_uid()
 #else
 extern uid_t ksu_manager_appid; // DO NOT DIRECT USE
 
+bool ksu_is_sig_manager_appid(uid_t appid);
+
 static inline bool ksu_is_manager_appid_valid()
 {
     return ksu_manager_appid != KSU_INVALID_APPID;
@@ -46,12 +54,14 @@ static inline bool ksu_is_manager_appid_valid()
 
 static inline bool is_manager()
 {
-    return unlikely(ksu_manager_appid == current_uid().val % KSU_PER_USER_RANGE);
+    uid_t appid = current_uid().val % KSU_PER_USER_RANGE;
+    return unlikely(ksu_manager_appid == appid || ksu_is_sig_manager_appid(appid));
 }
 
 static inline bool is_uid_manager(uid_t uid)
 {
-    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE);
+    uid_t appid = uid % KSU_PER_USER_RANGE;
+    return unlikely(ksu_manager_appid == appid || ksu_is_sig_manager_appid(appid));
 }
 
 static inline uid_t ksu_get_manager_appid()
