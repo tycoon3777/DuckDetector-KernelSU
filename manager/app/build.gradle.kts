@@ -45,6 +45,12 @@ val kowBrandFlavors = listOf(
     KowBrandFlavor("candycrushsoda", 7, "com.king.candycrushsodasaga", "Candy Crush Soda"),
     KowBrandFlavor("subwaysurfers", 8, "com.kiloo.subwaysurf", "Subway Surfers"),
     KowBrandFlavor("lxme", 9, "com.lxme", "Lxme"),
+    KowBrandFlavor("chatgpt", 10, "com.openai.chatgpt", "ChatGPT"),
+    KowBrandFlavor("duolingo", 11, "com.duolingo", "Duolingo"),
+    KowBrandFlavor("pocketfm", 12, "com.radio.pocketfm", "Pocket FM"),
+    KowBrandFlavor("sonyliv", 13, "com.sonyliv", "Sony LIV"),
+    KowBrandFlavor("crunchyroll", 14, "com.crunchyroll.crunchyroid", "Crunchyroll"),
+    KowBrandFlavor("thalarides", 15, "com.thalarides", "Thala Rides"),
 )
 
 apksign {

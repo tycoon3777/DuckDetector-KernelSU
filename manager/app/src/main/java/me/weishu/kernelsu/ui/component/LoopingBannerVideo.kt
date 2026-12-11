@@ -2,6 +2,7 @@ package me.weishu.kernelsu.ui.component
 
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
+import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.view.Surface
 import android.view.TextureView
@@ -42,6 +43,7 @@ private fun applyCenterCropMatrix(textureView: TextureView, videoWidth: Int, vid
 fun LoopingBannerVideo(
     modifier: Modifier = Modifier,
     @RawRes videoRes: Int = R.raw.home_bg_video,
+    muted: Boolean = true,
 ) {
     Box(modifier = modifier) {
         Image(
@@ -117,7 +119,17 @@ fun LoopingBannerVideo(
                                 afd.close()
                                 mp.setSurface(surface)
                                 mp.isLooping = true
-                                mp.setVolume(0f, 0f)
+                                if (!muted) {
+                                    mp.setAudioAttributes(
+                                        AudioAttributes.Builder()
+                                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                                            .build()
+                                    )
+                                    mp.setVolume(1f, 1f)
+                                } else {
+                                    mp.setVolume(0f, 0f)
+                                }
                                 mp.setOnVideoSizeChangedListener { _, vw, vh ->
                                     holder.videoW = vw
                                     holder.videoH = vh

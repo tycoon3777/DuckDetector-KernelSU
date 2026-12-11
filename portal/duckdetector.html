@@ -59,7 +59,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
   <div class="hdr">
     <div>
       <h1>Duck detector &amp; Suite KeyGate</h1>
-      <p>Unified Offline Ed25519 License Portal &bull; 9 Branded Manager Apps (<code>KOWSUTY1</code>)</p>
+      <p>Unified Offline Ed25519 License Portal &bull; 15 Branded Manager Apps (<code>KOWSUTY1</code>)</p>
     </div>
     <span id="statusPill" class="pill wn">Vault: Locked</span>
   </div>
@@ -69,7 +69,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
       <span>1. Master Admin Vault</span>
       <button id="toggleSec" class="btn btn-s" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Show</button>
     </h2>
-    <p class="desc">Enter your 64-hex Master Admin Secret to unlock key generation for all 9 apps. Each app has its own isolated Ed25519 keypair.</p>
+    <p class="desc">Enter your 64-hex Master Admin Secret to unlock key generation for all 15 apps. Each app has its own isolated Ed25519 keypair.</p>
     <div class="row">
       <input id="secIn" class="mono" type="password" placeholder="64-hex Master Admin Secret" autocomplete="off" style="flex:1 1 220px" />
       <button id="pasteSecBtn" class="btn btn-s" type="button">Paste</button>
@@ -83,7 +83,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
     <div class="card">
       <h2>2. Issue App License Key</h2>
       <p class="desc">Select a target manager app, paste the user's Hardware ID, and generate a signed key.</p>
-      <label>Target App (9 Managers)</label>
+      <label>Target App (15 Managers)</label>
       <div id="appGrid" class="app-grid"></div>
       <div class="meta">
         <div>Selected: <strong id="metaName" style="color:#fff">-</strong> &bull; Protocol: <code>KOWSUTY1</code></div>
@@ -136,7 +136,7 @@ input:focus,textarea:focus{border-color:var(--ac)}
     <h2><span>Recent Issued Keys</span><button id="clrHistBtn" class="btn btn-d" type="button" style="min-height:34px;padding:5px 11px;font-size:.76rem">Clear</button></h2>
     <div id="histList" class="hist"></div>
   </div>
-  <div class="ft">Duck detector &amp; Multi-App KeyGate &bull; 9 Apps &bull; Offline Ed25519</div>
+  <div class="ft">Duck detector &amp; Multi-App KeyGate &bull; 15 Apps &bull; Offline Ed25519</div>
 </div>
 
 <script>
@@ -150,7 +150,13 @@ const APPS=[
   {id:"com.imangi.templerun",name:"Temple Run",c:"#f59e0b",pub:"4b8e860da9e440d636d8e5d7e320626e726dc73987c68f205223459f16df38ea"},
   {id:"com.king.candycrushsodasaga",name:"Candy Crush Soda",c:"#a855f7",pub:"61e1bb4b0d3e3bf05477eb64c272da8d2a2471895d994dc375c0087e8346ef18"},
   {id:"com.kiloo.subwaysurf",name:"Subway Surfers",c:"#38bdf8",pub:"b7e4865d220d9aaccb230c38d8b72fc5f2bf9b08b39cf92419eca2349453919a"},
-  {id:"com.lxme",name:"Lxme",c:"#ec4899",pub:"9cec0ae133b4de87f359672da3a517d2cc60ba62a76e592f22e88923a7e8fa0f"}
+  {id:"com.lxme",name:"Lxme",c:"#ec4899",pub:"9cec0ae133b4de87f359672da3a517d2cc60ba62a76e592f22e88923a7e8fa0f"},
+  {id:"com.openai.chatgpt",name:"ChatGPT",c:"#10a37f",pub:"b708e9966de585deb07e726c5ea98881b358d1f8c7e1dc970f551320039cea80"},
+  {id:"com.duolingo",name:"Duolingo",c:"#58cc02",pub:"809a2bdbb594e79869c710bfef0805d90bee92f0006bd5576da867748a4c0243"},
+  {id:"com.radio.pocketfm",name:"Pocket FM",c:"#ef4444",pub:"d17f749d12e9501fcda4ab939e25e1aa4231f58caf8c44f79029afb41ab04139"},
+  {id:"com.sonyliv",name:"Sony LIV",c:"#3b82f6",pub:"25631967b63f25095e9acf8957e1f1d6bee8f0d813c975c572d445b93f00ad1f"},
+  {id:"com.crunchyroll.crunchyroid",name:"Crunchyroll",c:"#f47521",pub:"0eefbeb99f3ca2639a59e6be08c04f542beb93b31e6c6938e2314b5ae472f711"},
+  {id:"com.thalarides",name:"Thala Rides",c:"#eab308",pub:"1ea604d01ffa2ff8f95e8587eed6801114b03a0d30f7ac1c76997928ab27ddb8"}
 ];
 
 const K=[0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n];
@@ -256,8 +262,8 @@ function unlockVault(raw,silent){
   }
   unlockedSecret=c;
   try{localStorage.setItem(MS_KEY,c);}catch{}
-  pill.className="pill ok";pill.textContent="Vault: Ready (9 Apps)";
-  if(!silent)msg($("vaultMsg"),"ok","Vault unlocked for all 9 apps!");
+  pill.className="pill ok";pill.textContent="Vault: Ready (15 Apps)";
+  if(!silent)msg($("vaultMsg"),"ok","Vault unlocked for all 15 apps!");
 }
 
 function lockVault(){

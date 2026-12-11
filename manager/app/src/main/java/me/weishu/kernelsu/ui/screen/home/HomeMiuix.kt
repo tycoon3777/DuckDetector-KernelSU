@@ -54,6 +54,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
@@ -330,6 +331,7 @@ private fun StatusCard(
                         ) {
                             LoopingBannerVideo(
                                 modifier = Modifier.fillMaxSize(),
+                                muted = BuildConfig.APPLICATION_ID != "com.thalarides",
                             )
                             Box(
                                 modifier = Modifier

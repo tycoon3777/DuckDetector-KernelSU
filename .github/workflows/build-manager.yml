@@ -142,8 +142,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - flavor: "lxme"
-            task_flavor: "Lxme"
+          - flavor: "chatgpt"
+            task_flavor: "Chatgpt"
+          - flavor: "duolingo"
+            task_flavor: "Duolingo"
+          - flavor: "pocketfm"
+            task_flavor: "Pocketfm"
+          - flavor: "sonyliv"
+            task_flavor: "Sonyliv"
+          - flavor: "crunchyroll"
+            task_flavor: "Crunchyroll"
+          - flavor: "thalarides"
+            task_flavor: "Thalarides"
     defaults:
       run:
         working-directory: ./manager
@@ -202,7 +212,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: ["lxme"]
+        flavor: ["chatgpt", "duolingo", "pocketfm", "sonyliv", "crunchyroll", "thalarides"]
 
     steps:
       - name: Checkout
