@@ -142,6 +142,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - flavor: "lxme"
+            task_flavor: "Lxme"
           - flavor: "chatgpt"
             task_flavor: "Chatgpt"
           - flavor: "duolingo"
@@ -212,7 +214,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: ["chatgpt", "duolingo", "pocketfm", "sonyliv", "crunchyroll", "thalarides"]
+        flavor: ["lxme", "chatgpt", "duolingo", "pocketfm", "sonyliv", "crunchyroll", "thalarides"]
 
     steps:
       - name: Checkout

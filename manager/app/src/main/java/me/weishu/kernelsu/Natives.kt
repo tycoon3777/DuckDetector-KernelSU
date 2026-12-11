@@ -142,7 +142,7 @@ object Natives {
     val managerUAPIVersion: Int
         external get
 
-    fun isPreviewMode(): Boolean = !isManager && rootAvailable()
+    fun isPreviewMode(): Boolean = !isManager && version <= 0 && rootAvailable()
 
     fun isFullFeatured(): Boolean {
         if (!me.weishu.kernelsu.ui.util.StealthRootGate.isUnlocked) return false

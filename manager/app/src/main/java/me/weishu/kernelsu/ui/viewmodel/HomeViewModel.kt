@@ -108,8 +108,9 @@ class HomeViewModel(
         val appName = "TycoOn SU"
         val stealthUnlocked = me.weishu.kernelsu.ui.util.StealthRootGate.isUnlocked
         val kernelVersion = getKernelVersion()
-        val isRootAvailable = if (skipRootProbe || !stealthUnlocked) false else rootAvailable()
         val isManager = stealthUnlocked && Natives.isManager
+        val ksuActiveInKernel = runCatching { Natives.version > 0 }.getOrDefault(false)
+        val isRootAvailable = if (skipRootProbe || !stealthUnlocked || (ksuActiveInKernel && !isManager)) false else rootAvailable()
         val managerVersion = getManagerVersion(ksuApp)
         val rootKernelInfo = if (!isManager && isRootAvailable) {
             me.weishu.kernelsu.ui.util.getKernelInfoViaRoot()

@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 use log::{info, warn};
-use rustix::cstr;
-use std::{process::Command, time::Instant};
+use std::{ffi::CString, process::Command, time::Instant};
 
 use crate::module::{ScriptWait, handle_updated_modules, prune_modules};
 use crate::{assets, defs, init_event, metamodule, restorecon, utils};
@@ -57,14 +56,15 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
             .with_context(|| format!("Failed to get {ko_name} from assets"))?;
 
         // 4. Load kernelsu.ko from memory with manual relocation
-        info!("Loading kernelsu.ko for KMI {kmi}...");
+        info!("Loading kernelsu.ko for KMI {kmi} (manager_pkg={package_name})...");
         // bundled flag is meaningless in jailbreak mode since we can't flash boot to update it.
-        let params = if allow_shell {
-            cstr!("allow_shell=1")
+        let params_str = if allow_shell {
+            format!("allow_shell=1 manager_pkg={package_name}")
         } else {
-            cstr!("")
+            format!("manager_pkg={package_name}")
         };
-        ksuinit::load_module(&ko_data, params).context("Failed to load kernelsu.ko")?;
+        let params = CString::new(params_str).context("Invalid kernelsu.ko params")?;
+        ksuinit::load_module(&ko_data, &params).context("Failed to load kernelsu.ko")?;
         info!("kernelsu.ko loaded successfully!");
         dump_process_info("after load_module");
     }

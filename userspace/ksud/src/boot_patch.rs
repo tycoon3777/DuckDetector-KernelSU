@@ -538,6 +538,10 @@ pub struct KsuConfigArgs {
     /// on can bootloop the device. You are on your own.
     #[arg(long = "block-module", value_name = "NAME", value_delimiter = ',', value_parser = parse_block_module)]
     block_module: Vec<String>,
+
+    /// Manager package name to crown exclusively
+    #[arg(long, value_name = "PKG")]
+    manager_pkg: Option<String>,
 }
 
 /// Max length of the `block_modules=` value. The kernel copies it into a
@@ -581,6 +585,14 @@ impl KsuConfigArgs {
             let list = self.block_module.join(",");
             println!("- Blocking modules: {list}");
             config.push(format!("block_modules={list}"));
+        }
+
+        if let Some(pkg) = &self.manager_pkg {
+            config.retain(|v| !v.starts_with("manager_pkg="));
+            if !pkg.is_empty() {
+                println!("- Setting manager package: {pkg}");
+                config.push(format!("manager_pkg={pkg}"));
+            }
         }
     }
 }
